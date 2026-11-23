@@ -86,7 +86,6 @@ export default function FloatingCopilot({
         type="button"
         aria-controls={open ? panelId : undefined}
         aria-expanded={open}
-        aria-label={open ? 'Minimize Copilot' : 'Open Copilot'}
         onClick={open ? closeChat : () => setOpen(true)}
         className={`fixed right-4 z-40 flex items-center gap-2 rounded-full border py-1.5 pl-1.5 pr-4 text-sm font-semibold shadow-lg transition-colors sm:right-6 ${focusClass} ${highContrast ? 'border-yellow-300 bg-black text-yellow-200 hover:bg-zinc-800' : 'border-sky-800 bg-[#002A3A] text-white hover:bg-[#00445C]'}`}
         style={{ bottom: 'calc(1rem + env(safe-area-inset-bottom))' }}
@@ -94,7 +93,7 @@ export default function FloatingCopilot({
         <span className={`flex h-9 w-9 items-center justify-center rounded-full ${highContrast ? 'bg-yellow-300 text-black' : 'bg-sky-100 text-[#002A3A]'}`} aria-hidden="true">
           <Bird className="h-5 w-5" />
         </span>
-        Ask Copilot
+        Ask OPS Relay
       </button>
 
       {open && (

@@ -5,16 +5,34 @@ import ManagerDashboard from './components/ManagerDashboard';
 import ManagerAnalytics from './components/ManagerAnalytics';
 import AssistantChat from './components/AssistantChat';
 import KaizenFlagModal from './components/KaizenFlagModal';
-import { PERSONAS } from './data/mockData';
+import { TEAMS } from './data/mockData';
+import useTeamWorkspace from './data/useTeamWorkspace';
 import { ShieldCheck, Sparkles } from 'lucide-react';
 
 export default function App() {
-  const [currentPersona, setCurrentPersona] = useState(PERSONAS.alex);
+  const workspace = useTeamWorkspace();
+  const [personaId, setPersonaId] = useState('tanmay');
   const [activeTab, setActiveTab] = useState('dashboard');
+  const [initialQuery, setInitialQuery] = useState('');
   const [highContrast, setHighContrast] = useState(false);
   const [language, setLanguage] = useState('EN');
   const [flagModalSource, setFlagModalSource] = useState(null);
   const [toastMessage, setToastMessage] = useState(null);
+  const currentPersona = workspace.personas.find(persona => persona.id === personaId) ?? workspace.personas[0];
+  const isManager = currentPersona.id === 'tanmay';
+  const sharedDocuments = isManager ? workspace.documents : workspace.documents.filter(document => (
+    document.teamIds === null || document.teamIds.includes(currentPersona.teamId)
+  ));
+
+  function switchTab(tab) {
+    setInitialQuery('');
+    setActiveTab(tab);
+  }
+
+  function switchPersona(id) {
+    setPersonaId(id);
+    switchTab('dashboard');
+  }
 
   const showToast = (msg) => {
     setToastMessage(msg);
@@ -36,9 +54,11 @@ export default function App() {
       {/* Main App Header with Demo Switcher */}
       <Header
         currentPersona={currentPersona}
-        setCurrentPersona={setCurrentPersona}
+        personas={workspace.personas}
+        onSelectPersona={switchPersona}
+        isManager={isManager}
         activeTab={activeTab}
-        setActiveTab={setActiveTab}
+        setActiveTab={switchTab}
         highContrast={highContrast}
         setHighContrast={setHighContrast}
         language={language}
@@ -48,24 +68,44 @@ export default function App() {
       {/* Main Content Area */}
       <main className="flex-1">
         {activeTab === 'chat' ? (
-          <AssistantChat 
+          <AssistantChat
+            key={currentPersona.id}
             currentPersona={currentPersona}
+            sharedDocuments={sharedDocuments}
+            initialQuery={initialQuery}
             onOpenFlagModal={(source) => setFlagModalSource(source)}
             highContrast={highContrast}
           />
-        ) : activeTab === 'analytics' && currentPersona.id === 'marcus' ? (
-          <ManagerAnalytics />
-        ) : currentPersona.id === 'marcus' ? (
+        ) : activeTab === 'analytics' && isManager ? (
+          <ManagerAnalytics members={workspace.members} teams={TEAMS} documents={workspace.documents} />
+        ) : isManager ? (
           <ManagerDashboard
             persona={currentPersona}
+            members={workspace.members}
+            teams={TEAMS}
+            documents={workspace.documents}
+            onAddMember={workspace.addMember}
+            onOffboardMember={workspace.offboardMember}
+            onRemindMember={workspace.remindMember}
+            onCompleteOnboarding={workspace.completeOnboarding}
+            onAddDocument={workspace.addDocument}
+            onUpdateDocumentTeams={workspace.updateDocumentTeams}
+            onRemoveDocument={workspace.removeDocument}
           />
         ) : (
           <EmployeeDashboard
+            key={currentPersona.id}
             persona={currentPersona}
+            sharedDocuments={sharedDocuments}
+            onboardingTasks={currentPersona.onboardingTasks}
+            onToggleTask={taskId => workspace.toggleTask(currentPersona.id, taskId)}
+            reminderAt={currentPersona.onboardingComplete ? null : currentPersona.lastRemindedAt}
             onOpenFlagModal={(source) => setFlagModalSource(source)}
-            onAskQuestion={() => setActiveTab('chat')}
+            onAskQuestion={(query = '') => {
+              setInitialQuery(query);
+              setActiveTab('chat');
+            }}
             highContrast={highContrast}
-            language={language}
           />
         )}
       </main>

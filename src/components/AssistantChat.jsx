@@ -9,83 +9,68 @@ import {
   Plus, 
   MessageSquare, 
   Check, 
-  Copy, 
-  Mail 
+  Copy
 } from 'lucide-react';
 import { queryKnowledgeEngine } from '../utils/aiKnowledgeEngine';
 
-export default function AssistantChat({ currentPersona, onOpenFlagModal }) {
-  const [messages, setMessages] = useState([
-    {
-      id: 'welcome',
-      sender: 'assistant',
-      text: `Hello ${currentPersona.name.split(' ')[0]}! I am the **OPS RELAY Assistant**.\n\nI provide **direct, verified answers** grounded in official Ontario Public Service directives, SharePoint libraries, and branch technical wikis.\n\nEvery answer includes verifiable citations to official government documents. Ask me a question below or pick a topic to get started:`,
-      isWelcome: true
-    }
-  ]);
+export default function AssistantChat({ currentPersona, sharedDocuments = [], initialQuery = '', onOpenFlagModal }) {
+  const welcome = {
+    id: 'welcome',
+    sender: 'assistant',
+    text: `Hello ${currentPersona.name.split(' ')[0]}! Ask a question or choose a topic to find a document in your library.`,
+    isWelcome: true
+  };
+  const [messages, setMessages] = useState(() => {
+    const query = initialQuery.trim();
+    if (!query) return [welcome];
+    const result = queryKnowledgeEngine(query, currentPersona, sharedDocuments);
+    return [
+      welcome,
+      { id: 'initial-question', sender: 'user', text: query },
+      { id: 'initial-answer', sender: 'assistant', text: result.answer, citations: result.citations }
+    ];
+  });
   const [inputQuery, setInputQuery] = useState('');
   const [isTyping, setIsTyping] = useState(false);
   const [copiedId, setCopiedId] = useState(null);
   const messagesEndRef = useRef(null);
-
-  const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  };
+  const replyTimer = useRef(null);
 
   useEffect(() => {
-    scrollToBottom();
+    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages, isTyping]);
 
-  // Topic history / suggested threads
-  const recentTopics = [
-    { title: 'Procurement Under $50K Rules', query: 'What is the procurement approval process for software under $50K, and where is the latest SOW form?' },
-    { title: 'Azure Tagging & Landing Zones', query: 'Where are our mandatory Azure cloud tagging standards and repo clone link?' },
-    { title: 'Minister Briefing Note (MBN) Standards', query: 'What are the official formatting, font, and page limits for a Minister Briefing Note?' },
-    { title: 'Cyber Security TRA Checklist', query: 'Where do I submit a Threat Risk Assessment (TRA) before production launch?' },
-    { title: 'Travel & Meal Per-Diem Rates', query: 'What are the current daily meal allowance per-diem rates under the travel directive?' },
-    { title: 'Sole-Source Exemption (> $150K)', query: 'Can this assistant approve an urgent sole-source vendor contract for $160K?' }
-  ];
+  useEffect(() => () => clearTimeout(replyTimer.current), []);
+
+  const recentTopics = sharedDocuments.slice(0, 6);
+  const sourceSystems = [...new Set(sharedDocuments.map(document => document.system).filter(Boolean))];
 
   const handleSendMessage = (queryText) => {
-    const textToSend = queryText || inputQuery;
-    if (!textToSend.trim() || isTyping) return;
+    const textToSend = (queryText || inputQuery).trim();
+    if (!textToSend || isTyping) return;
 
-    const userMessage = {
-      id: `user-${Date.now()}`,
-      sender: 'user',
-      text: textToSend
-    };
-
-    setMessages(prev => [...prev, userMessage]);
+    const messageId = Date.now();
+    setMessages(previous => [...previous, { id: `user-${messageId}`, sender: 'user', text: textToSend }]);
     setInputQuery('');
     setIsTyping(true);
 
-    // Simulate smart AI response generation
-    setTimeout(() => {
-      const responseData = queryKnowledgeEngine(textToSend, currentPersona);
-      
-      const assistantMessage = {
-        id: `assistant-${Date.now()}`,
+    replyTimer.current = setTimeout(() => {
+      const response = queryKnowledgeEngine(textToSend, currentPersona, sharedDocuments);
+      setMessages(previous => [...previous, {
+        id: `assistant-${messageId}`,
         sender: 'assistant',
-        text: responseData.answer,
-        citations: responseData.citations,
-        escalation: responseData.escalation
-      };
-
-      setMessages(prev => [...prev, assistantMessage]);
+        text: response.answer,
+        citations: response.citations
+      }]);
       setIsTyping(false);
-    }, 650);
+    }, 350);
   };
 
   const handleNewChat = () => {
-    setMessages([
-      {
-        id: 'welcome',
-        sender: 'assistant',
-        text: `New conversation started. Ask me any question regarding OPS procurement, cloud architecture, briefing notes, or travel directives:`,
-        isWelcome: true
-      }
-    ]);
+    clearTimeout(replyTimer.current);
+    setMessages([welcome]);
+    setInputQuery('');
+    setIsTyping(false);
   };
 
   const handleCopyText = (text, id) => {
@@ -110,7 +95,6 @@ export default function AssistantChat({ currentPersona, onOpenFlagModal }) {
               <Plus className="w-4 h-4 text-sky-400 group-hover:rotate-90 transition-transform" />
               <span>New Conversation</span>
             </span>
-            <span className="text-[10px] bg-slate-700 px-1.5 py-0.5 rounded text-slate-400">Ctrl K</span>
           </button>
 
           {/* Suggested Knowledge Topics */}
@@ -120,10 +104,11 @@ export default function AssistantChat({ currentPersona, onOpenFlagModal }) {
             </span>
 
             <div className="space-y-1 max-h-[calc(100vh-320px)] overflow-y-auto pr-1">
-              {recentTopics.map((topic, idx) => (
+              {recentTopics.map(topic => (
                 <button
-                  key={idx}
-                  onClick={() => handleSendMessage(topic.query)}
+                  key={topic.id}
+                  onClick={() => handleSendMessage(`Where can I find ${topic.title}?`)}
+                  disabled={isTyping}
                   className="w-full text-left px-2.5 py-2 rounded-lg text-xs text-slate-300 hover:text-white hover:bg-slate-800/90 transition-colors flex items-center gap-2 group"
                 >
                   <MessageSquare className="w-3.5 h-3.5 text-slate-400 group-hover:text-sky-400 shrink-0" />
@@ -136,18 +121,12 @@ export default function AssistantChat({ currentPersona, onOpenFlagModal }) {
 
         {/* Sidebar Footer: Connected Repositories & Status */}
         <div className="pt-3 border-t border-slate-800 space-y-2.5">
-          <div className="bg-slate-900/80 p-2.5 rounded-xl border border-slate-800 text-[11px] space-y-1.5">
-            <div className="flex items-center justify-between text-slate-400 font-semibold">
-              <span className="flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                <span>Active Enterprise Index</span>
-              </span>
-              <span className="text-emerald-400 font-bold">4 Live</span>
+          {sourceSystems.length > 0 && (
+            <div className="space-y-1 rounded-xl border border-slate-800 bg-slate-900/80 p-2.5 text-[11px] text-slate-300">
+              <p className="font-semibold">Document Sources</p>
+              <p className="text-slate-400">{sourceSystems.join(' · ')}</p>
             </div>
-            <p className="text-[10px] text-slate-500 leading-tight">
-              SharePoint • InsideOPS • Azure DevOps • Confluence
-            </p>
-          </div>
+          )}
 
           <div className="flex items-center space-x-2.5 px-1 text-xs">
             <div className="w-7 h-7 rounded-full bg-sky-600 text-white font-bold flex items-center justify-center text-[11px]">
@@ -162,7 +141,7 @@ export default function AssistantChat({ currentPersona, onOpenFlagModal }) {
       </aside>
 
       {/* 2. MAIN CHAT AREA */}
-      <main className="flex-1 flex flex-col justify-between bg-white overflow-hidden">
+      <section aria-label="OPS RELAY Copilot" className="flex-1 flex flex-col justify-between bg-white overflow-hidden">
         
         {/* Chat Header Bar */}
         <div className="h-14 border-b border-slate-200 px-4 sm:px-6 flex items-center justify-between bg-white z-10 shrink-0">
@@ -174,7 +153,7 @@ export default function AssistantChat({ currentPersona, onOpenFlagModal }) {
               <div className="flex items-center space-x-2">
                 <h3 className="font-bold text-slate-900 text-sm">OPS RELAY Copilot</h3>
                 <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-100 text-emerald-800 border border-emerald-200">
-                  Grounded • Official Sources Only
+                  Team Document Search
                 </span>
               </div>
               <p className="text-[11px] text-slate-500 hidden sm:block">
@@ -225,10 +204,7 @@ export default function AssistantChat({ currentPersona, onOpenFlagModal }) {
                       <div className="flex items-center justify-between text-[11px] font-bold text-slate-700 uppercase tracking-wider">
                         <span className="flex items-center gap-1.5">
                           <BookOpen className="w-3.5 h-3.5 text-sky-700" />
-                          Authoritative Sources Cited ({msg.citations.length})
-                        </span>
-                        <span className="text-[10px] text-emerald-700 font-semibold bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200">
-                          Direct Document Link
+                          Matching documents ({msg.citations.length})
                         </span>
                       </div>
 
@@ -241,7 +217,7 @@ export default function AssistantChat({ currentPersona, onOpenFlagModal }) {
                             <div>
                               <p className="font-bold text-slate-900 text-xs">{cite.title}</p>
                               <p className="text-slate-500 text-[11px] mt-0.5">
-                                Branch: <strong className="text-slate-700">{cite.owner}</strong> • Reviewed: {cite.reviewed}
+                                {[cite.owner, cite.reviewed && `Reviewed ${cite.reviewed}`].filter(Boolean).join(' · ')}
                               </p>
                             </div>
                             <a
@@ -250,28 +226,12 @@ export default function AssistantChat({ currentPersona, onOpenFlagModal }) {
                               rel="noopener noreferrer"
                               className="inline-flex items-center gap-1 px-2.5 py-1 bg-sky-50 text-sky-700 hover:bg-sky-100 font-semibold rounded-lg text-xs shrink-0 transition-colors border border-sky-200"
                             >
-                              <span>Open Official Source</span>
+                              <span>Open document</span>
                               <ExternalLink className="w-3 h-3" />
                             </a>
                           </div>
                         ))}
                       </div>
-                    </div>
-                  )}
-
-                  {/* Escalation Notification */}
-                  {msg.escalation && (
-                    <div className="mt-3.5 p-3 bg-amber-50 rounded-xl border border-amber-300 text-amber-900 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                      <div className="flex items-center space-x-2">
-                        <Mail className="w-4 h-4 text-amber-700 shrink-0" />
-                        <span>Official Directorate Mailbox: <strong>{msg.escalation}</strong></span>
-                      </div>
-                      <a 
-                        href={`mailto:${msg.escalation}`}
-                        className="px-3 py-1 bg-amber-700 hover:bg-amber-800 text-white rounded-lg text-[11px] font-bold text-center"
-                      >
-                        Email Directorate
-                      </a>
                     </div>
                   )}
 
@@ -287,12 +247,12 @@ export default function AssistantChat({ currentPersona, onOpenFlagModal }) {
                       </button>
 
                       <button
-                        onClick={() => onOpenFlagModal({ title: 'AI Answer Verification', system: 'OPS Knowledge Hub' })}
+                        onClick={() => onOpenFlagModal(msg.citations?.[0] || { title: 'Copilot feedback', system: 'OPS Relay' })}
                         className="hover:text-amber-600 flex items-center gap-1 transition-colors"
-                        title="Flag outdated or ambiguous instruction (Continuous Improvement)"
+                        title="Report missing or outdated guidance"
                       >
                         <AlertTriangle className="w-3.5 h-3.5" />
-                        <span>Flag Outdated</span>
+                        <span>Flag an issue</span>
                       </button>
                     </div>
                   )}
@@ -317,7 +277,7 @@ export default function AssistantChat({ currentPersona, onOpenFlagModal }) {
                   <span className="w-1.5 h-1.5 rounded-full bg-sky-600 animate-bounce"></span>
                   <span className="w-1.5 h-1.5 rounded-full bg-sky-600 animate-bounce [animation-delay:0.2s]"></span>
                   <span className="w-1.5 h-1.5 rounded-full bg-sky-600 animate-bounce [animation-delay:0.4s]"></span>
-                  <span className="text-[11px] text-slate-500 ml-1">Searching SharePoint & corporate directives...</span>
+                  <span className="text-[11px] text-slate-500 ml-1">Searching documents…</span>
                 </div>
               </div>
             )}
@@ -337,7 +297,8 @@ export default function AssistantChat({ currentPersona, onOpenFlagModal }) {
             >
               <textarea
                 rows={1}
-                placeholder="Ask about procurement rules, Azure standards, briefing templates, travel claims..."
+                placeholder="Ask about a document or onboarding task"
+                aria-label="Question for OPS RELAY"
                 value={inputQuery}
                 onChange={(e) => setInputQuery(e.target.value)}
                 onKeyDown={(e) => {
@@ -360,13 +321,10 @@ export default function AssistantChat({ currentPersona, onOpenFlagModal }) {
               </button>
             </form>
 
-            <p className="text-[11px] text-center text-slate-400">
-              OPS RELAY provides grounded responses linking directly to verified Ontario Public Service directives and documents.
-            </p>
           </div>
         </div>
 
-      </main>
+      </section>
 
     </div>
   );

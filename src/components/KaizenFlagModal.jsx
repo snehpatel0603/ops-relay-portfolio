@@ -44,7 +44,7 @@ export default function KaizenFlagModal({ source, onClose, onSubmitSuccess }) {
           <form onSubmit={handleSubmit} className="space-y-4 text-xs">
             <div className="p-3 bg-slate-50 rounded-xl border border-slate-200">
               <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider block">Target Resource</span>
-              <p className="font-bold text-slate-900 mt-0.5">{source?.title || 'Authoritative Directive'}</p>
+              <p className="font-bold text-slate-900 mt-0.5">{source?.title || 'Team document'}</p>
               <p className="text-slate-500 text-[11px]">System: {source?.system || 'OPS Knowledge Network'}</p>
             </div>
 
@@ -73,7 +73,7 @@ export default function KaizenFlagModal({ source, onClose, onSubmitSuccess }) {
               <textarea
                 rows={3}
                 required
-                placeholder="Explain what is outdated or conflicting (e.g. 'The threshold in section 3 mentions $25K but the 2026 update raised it to $50K')..."
+                placeholder="Describe the issue, such as a setup step that no longer works."
                 value={comments}
                 onChange={(e) => setComments(e.target.value)}
                 className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-lg text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500"

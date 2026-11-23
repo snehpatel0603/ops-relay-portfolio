@@ -10,18 +10,11 @@ import {
   MessageSquare, 
   Check, 
   Copy, 
-  Mail, 
-  Layers, 
-  Search,
-  Code2,
-  Scale,
-  ShieldCheck,
-  ChevronRight,
-  User
+  Mail 
 } from 'lucide-react';
 import { queryKnowledgeEngine } from '../utils/aiKnowledgeEngine';
 
-export default function AssistantChat({ currentPersona, onOpenFlagModal, highContrast }) {
+export default function AssistantChat({ currentPersona, onOpenFlagModal }) {
   const [messages, setMessages] = useState([
     {
       id: 'welcome',

@@ -67,4 +67,22 @@ Visit `http://localhost:5173` to explore the interactive prototype.
 
 * `npm run dev`: Starts the Vite development server with hot module replacement.
 * `npm run build`: Compiles and bundles production-ready assets to `dist/`.
+* `npm run lint`: Runs fast Oxlint code quality verification.
 * `npm run preview`: Locally previews the production build.
+
+---
+
+## 🚀 CI/CD & Deployment
+
+### 1. Vercel Production Deployment
+This repository is configured for automatic deployment via **Vercel**:
+* `vercel.json` provides single-page application (SPA) routing rewrites and build definitions.
+* Commits to `main` automatically deploy to production.
+* Pull requests generate preview deployments for staging review.
+
+### 2. Automated Branch Protection (GitHub Actions)
+A GitHub Actions workflow (`.github/workflows/ci.yml`) runs on every push and pull request to `main` and `development`:
+* **Linting:** Enforces zero code-quality errors via Oxlint.
+* **Build Verification:** Executes `vite build` to guarantee bundle integrity.
+* **Protection Gate:** Prevents broken code from merging into `main` and impacting the live production environment.
+

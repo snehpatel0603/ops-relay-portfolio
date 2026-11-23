@@ -3,21 +3,15 @@ import {
   Users, 
   Layers, 
   AlertTriangle, 
-  CheckCircle2, 
-  Clock, 
   Plus, 
   Trash2, 
   ExternalLink, 
-  ShieldAlert, 
   Sparkles,
-  ArrowUpRight,
-  Filter,
-  Check,
-  Building
+  Check
 } from 'lucide-react';
 import { TEAM_MEMBERS, FEDERATED_SOURCES, KAIZEN_QUEUE } from '../data/mockData';
 
-export default function ManagerDashboard({ persona, onOpenLean }) {
+export default function ManagerDashboard() {
   const [selectedPack, setSelectedPack] = useState('Cloud & Infrastructure Engineering');
   const [kaizenList, setKaizenList] = useState(KAIZEN_QUEUE);
   const [sources, setSources] = useState(FEDERATED_SOURCES);

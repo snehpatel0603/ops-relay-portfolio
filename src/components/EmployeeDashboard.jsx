@@ -11,29 +11,27 @@ import {
   Download, 
   Search, 
   Filter, 
-  Sparkles,
-  Link2,
-  Clock,
-  Lock,
-  ArrowRight,
-  Terminal,
-  Code2,
-  Server,
-  Scale,
-  BookOpen,
-  Copy,
-  Check
+  Sparkles, 
+  Link2, 
+  Clock, 
+  Lock, 
+  ArrowRight, 
+  Terminal, 
+  Code2, 
+  Server, 
+  Scale, 
+  Copy, 
+  Check 
 } from 'lucide-react';
 import { FEDERATED_SOURCES, AUTHORITATIVE_TEMPLATES } from '../data/mockData';
 
 export default function EmployeeDashboard({ 
   persona, 
   onOpenFlagModal, 
-  onAskQuestion,
-  highContrast,
-  language 
+  onAskQuestion, 
+  highContrast 
 }) {
-  const [selectedCategory, setSelectedCategory] = useState('All');
+  const [selectedCategory] = useState('All');
   const [searchFilter, setSearchFilter] = useState('');
   const [quickQuery, setQuickQuery] = useState('');
   const [copiedCode, setCopiedCode] = useState(false);

@@ -1,7 +1,6 @@
 # OPS RELAY: A Clearer Path to Team Knowledge
 
 > **Track 3 – Knowledge Retrieval & Information Access**  
-> Built for the Ontario Public Service (OPS) • Ministry of Public and Business Service Delivery and Procurement (MPBSDP)
 
 ---
 

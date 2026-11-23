@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowRight, Bell, CheckCircle2, ExternalLink, FileText, Flag, Search, Sparkles } from 'lucide-react';
+import { Bell, CheckCircle2, ExternalLink, FileText, Flag, Search } from 'lucide-react';
 import { FEDERATED_SOURCES, TEAMS } from '../data/mockData';
 
 export default function EmployeeDashboard({
@@ -9,12 +9,10 @@ export default function EmployeeDashboard({
   onToggleTask,
   reminderAt,
   onOpenFlagModal,
-  onAskQuestion,
   highContrast
 }) {
   const [category, setCategory] = useState('');
   const [search, setSearch] = useState('');
-  const [quickQuery, setQuickQuery] = useState('');
 
   const teamName = TEAMS.find(team => team.id === persona.teamId)?.name;
   const completedTasks = onboardingTasks.filter(task => task.done).length;
@@ -30,11 +28,6 @@ export default function EmployeeDashboard({
   const mutedText = highContrast ? 'text-slate-200' : 'text-slate-600';
   const linkColor = highContrast ? 'text-yellow-300' : 'text-sky-700';
   const inputClass = `w-full rounded-lg border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500 ${panelColor}`;
-
-  const askQuestion = (event) => {
-    event.preventDefault();
-    onAskQuestion(quickQuery.trim());
-  };
 
   return (
     <div className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6">
@@ -124,7 +117,7 @@ export default function EmployeeDashboard({
           )}
         </div>
 
-        <div className="space-y-5 lg:col-start-3 lg:row-start-1">
+        <div className="lg:col-start-3 lg:row-start-1">
           <section className={`space-y-3 rounded-2xl border p-4 shadow-sm ${panelColor}`} aria-labelledby="onboarding-heading">
             <div className="flex items-center justify-between gap-2">
               <h3 id="onboarding-heading" className="text-base font-bold">Onboarding Checklist</h3>
@@ -146,21 +139,6 @@ export default function EmployeeDashboard({
               ))}
             </ul>
             {progress === 100 && <p className={`flex items-center gap-1.5 text-xs font-semibold ${highContrast ? 'text-yellow-300' : 'text-emerald-700'}`}><CheckCircle2 className="h-4 w-4" aria-hidden="true" /> Onboarding complete</p>}
-          </section>
-
-          <section className={`rounded-2xl border p-4 shadow-sm ${panelColor}`} aria-labelledby="ask-heading">
-            <h3 id="ask-heading" className="mb-3 flex items-center gap-2 text-base font-bold">
-              <Sparkles className={`h-4 w-4 ${linkColor}`} aria-hidden="true" /> Ask OPS RELAY
-            </h3>
-            <form onSubmit={askQuestion} className="space-y-2">
-              <label className="block">
-                <span className="sr-only">Ask about team documents</span>
-                <input type="text" placeholder="Ask about your team documents" value={quickQuery} onChange={event => setQuickQuery(event.target.value)} className={inputClass} />
-              </label>
-              <button type="submit" className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#002A3A] px-3 py-2 text-sm font-semibold text-white hover:bg-slate-800">
-                Open Copilot <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </button>
-            </form>
           </section>
         </div>
       </div>

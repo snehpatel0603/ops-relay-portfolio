@@ -62,11 +62,12 @@ export default function useTeamWorkspace() {
     }
   }, [workspace]);
 
-  const personas = [PERSONAS.tanmay, ...members.filter(member => member.status === 'active').map(member => {
+  const employeePersonas = members.filter(member => member.status === 'active').map(member => {
     const template = member.teamId === 'data' ? PERSONAS.sneh : PERSONAS.hardik;
     const avatar = member.name.split(/\s+/).slice(0, 2).map(part => part[0].toUpperCase()).join('');
     return { ...template, ...member, avatar, onboardingTasks: onboardingTasksFor(member) };
-  })];
+  });
+  const personas = [...employeePersonas, PERSONAS.tanmay];
 
   function addMember({ name, role, teamId, email = '' }) {
     if (!name.trim() || !role.trim() || !TEAMS.some(team => team.id === teamId)) {
@@ -90,6 +91,20 @@ export default function useTeamWorkspace() {
 
   function offboardMember(id) {
     setWorkspace(state => updateActiveMember(state, id, member => ({ ...member, status: 'offboarded' })));
+  }
+
+  function changeMemberTeam(id, teamId) {
+    if (!TEAMS.some(team => team.id === teamId)) return 'Choose a valid team.';
+    if (!members.some(member => member.id === id && member.status === 'active')) {
+      return 'This user is no longer active.';
+    }
+
+    setWorkspace(state => updateActiveMember(state, id, member => ({
+      ...member,
+      teamId,
+      // Preserve the original checklist before switching the team used for defaults.
+      onboardingTasks: onboardingTasksFor(member),
+    })));
   }
 
   function remindMember(id) {
@@ -147,7 +162,7 @@ export default function useTeamWorkspace() {
   }
 
   return {
-    members, documents, personas, addMember, offboardMember, remindMember, completeOnboarding, toggleTask,
+    members, documents, personas, addMember, offboardMember, changeMemberTeam, remindMember, completeOnboarding, toggleTask,
     addDocument, updateDocumentTeams, removeDocument,
   };
 }

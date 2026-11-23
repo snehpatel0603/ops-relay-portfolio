@@ -66,6 +66,7 @@ export default function ManagerDashboard({
   teams,
   documents,
   onAddMember,
+  onChangeMemberTeam,
   onOffboardMember,
   onRemindMember,
   onCompleteOnboarding,
@@ -107,6 +108,7 @@ export default function ManagerDashboard({
             members={members}
             teams={teams}
             onAddMember={onAddMember}
+            onChangeMemberTeam={onChangeMemberTeam}
             onOffboardMember={onOffboardMember}
             onRemindMember={onRemindMember}
             onCompleteOnboarding={onCompleteOnboarding}

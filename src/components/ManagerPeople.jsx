@@ -54,10 +54,64 @@ function AddMemberDialog({ teams, onAddMember, onClose }) {
   );
 }
 
+function ChangeTeamDialog({ member, teams, onChangeTeam, onClose }) {
+  const [teamId, setTeamId] = useState(member.teamId);
+  const [error, setError] = useState('');
+
+  function handleSubmit(event) {
+    event.preventDefault();
+    if (teamId === member.teamId) return;
+
+    const message = onChangeTeam(member, teamId);
+    if (message) setError(message);
+  }
+
+  return (
+    <ManagerDialog title={`Change team for ${member.name}`} onClose={onClose}>
+      <form onSubmit={handleSubmit} className="space-y-4">
+        <p className="text-sm text-slate-600">
+          Changing the team updates which documents the user can access and keeps their onboarding history.
+        </p>
+        <label className="block space-y-1 text-sm font-semibold">
+          <span>New team</span>
+          <select
+            name="teamId"
+            value={teamId}
+            onChange={event => {
+              setTeamId(event.target.value);
+              setError('');
+            }}
+            required
+            className={fieldClass}
+          >
+            {teams.map(team => (
+              <option key={team.id} value={team.id}>
+                {team.name}{team.id === member.teamId ? ' (current)' : ''}
+              </option>
+            ))}
+          </select>
+        </label>
+        {error && <p role="alert" className="text-sm text-rose-700">{error}</p>}
+        <div className="flex justify-end gap-2">
+          <button type="button" onClick={onClose} className={secondaryButtonClass}>Cancel</button>
+          <button
+            type="submit"
+            disabled={teamId === member.teamId}
+            className={`${primaryButtonClass} disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-600`}
+          >
+            Change team
+          </button>
+        </div>
+      </form>
+    </ManagerDialog>
+  );
+}
+
 export default function ManagerPeople({
-  members, teams, onAddMember, onOffboardMember, onRemindMember, onCompleteOnboarding,
+  members, teams, onAddMember, onChangeMemberTeam, onOffboardMember, onRemindMember, onCompleteOnboarding,
 }) {
   const [showAddMember, setShowAddMember] = useState(false);
+  const [transferringMember, setTransferringMember] = useState(null);
   const [offboardingMember, setOffboardingMember] = useState(null);
   const [statusMessage, setStatusMessage] = useState('');
   const activeMembers = members.filter(member => member.status === 'active');
@@ -76,6 +130,14 @@ export default function ManagerPeople({
     onOffboardMember(member.id);
     setOffboardingMember(null);
     setStatusMessage(`${member.name} was offboarded.`);
+  }
+
+  function handleChangeTeam(member, teamId) {
+    const error = onChangeMemberTeam(member.id, teamId);
+    if (error) return error;
+
+    setTransferringMember(null);
+    setStatusMessage(`${member.name} moved to ${teamNames[teamId]}.`);
   }
 
   return (
@@ -142,6 +204,16 @@ export default function ManagerPeople({
                   </button>
                 </>
               )}
+              {teams.length > 1 && (
+                <button
+                  type="button"
+                  aria-label={`Change team for ${member.name}`}
+                  onClick={() => setTransferringMember(member)}
+                  className="rounded-md px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+                >
+                  Change team
+                </button>
+              )}
               <button
                 type="button"
                 aria-label={`Offboard ${member.name}`}
@@ -173,6 +245,14 @@ export default function ManagerPeople({
           teams={teams}
           onAddMember={handleAddMember}
           onClose={() => setShowAddMember(false)}
+        />
+      )}
+      {transferringMember && (
+        <ChangeTeamDialog
+          member={transferringMember}
+          teams={teams}
+          onChangeTeam={handleChangeTeam}
+          onClose={() => setTransferringMember(null)}
         />
       )}
       {offboardingMember && (

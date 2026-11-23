@@ -1,7 +1,6 @@
 import React from 'react';
 import { 
   UserCheck, 
-  Sparkles, 
   Layers, 
   Globe,
   Eye,
@@ -96,23 +95,6 @@ export default function Header({
             <UserCheck className="w-3.5 h-3.5" />
             <span>{isManager ? 'Management Dashboard' : 'My Work Hub'}</span>
           </button>
-          
-          <button
-            onClick={() => setActiveTab('chat')}
-            className={`px-2.5 py-2 sm:px-4 rounded-lg text-xs font-semibold flex items-center space-x-1.5 transition-all ${
-              activeTab === 'chat'
-                ? 'bg-sky-600 text-white shadow-sm'
-                : 'text-slate-300 hover:text-white hover:bg-slate-800'
-            }`}
-          >
-            <Sparkles className="w-3.5 h-3.5 text-amber-300" />
-            <span>Ask OPS RELAY</span>
-            <span className="relative flex h-2 w-2 ml-0.5">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-            </span>
-          </button>
-
           {isManager && (
             <button
               onClick={() => setActiveTab('analytics')}
@@ -142,7 +124,7 @@ export default function Header({
                   key={persona.id}
                   onClick={() => onSelectPersona(persona.id)}
                   aria-pressed={isSelected}
-                  className={`flex shrink-0 items-center space-x-2 px-3 py-1 rounded-full text-xs font-medium transition-all ${
+                  className={`flex shrink-0 items-center gap-1 px-2 py-1 rounded-full text-xs font-medium transition-all sm:gap-2 sm:px-3 ${
                     isSelected
                       ? 'bg-sky-500 text-slate-950 font-bold shadow-sm ring-2 ring-sky-300'
                       : 'bg-slate-800/80 text-slate-300 hover:bg-slate-700 border border-slate-700'

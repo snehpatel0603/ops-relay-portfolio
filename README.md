@@ -12,9 +12,10 @@ In large government organizations like the Ontario Public Service (OPS), knowled
 
 ### Team workflows
 
-* **Onboarding.** Managers can add or offboard team members, mark onboarding complete, and send an in-app reminder while a checklist is incomplete. Employees can update their own checklist in the demo.
+* **Onboarding.** Managers can add or offboard team members, change their team, mark onboarding complete, and send an in-app reminder. Transfers keep the employee’s checklist and reminder history and update which team documents they see.
 * **Team documents.** Managers can share a source link with all teams or select specific teams. Employees see the links shared with their team in their work hub and assistant.
 * **Team analytics.** Managers can filter by team to review onboarding completion, outstanding follow-ups, reminder history, and document coverage.
+* **Copilot.** Open the floating bird to search your team documents, get links to matching sources, or check onboarding progress from any page.
 
 The demo stores team members, onboarding progress, reminders, and document sharing settings in the current browser. Sharing controls which links appear in the demo. The source systems manage their own permissions.
 

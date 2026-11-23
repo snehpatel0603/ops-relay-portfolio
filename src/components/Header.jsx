@@ -1,17 +1,17 @@
 import React from 'react';
 import { 
   UserCheck, 
-  Sparkles, 
   Layers, 
   Globe,
   Eye,
   BarChart3
 } from 'lucide-react';
-import { PERSONAS } from '../data/mockData';
 
 export default function Header({ 
   currentPersona, 
-  setCurrentPersona, 
+  personas,
+  onSelectPersona,
+  isManager,
   activeTab, 
   setActiveTab,
   highContrast,
@@ -83,36 +83,19 @@ export default function Header({
         </div>
 
         {/* View Switcher Tabs (Clean, User-Friendly) */}
-        <div className="flex items-center space-x-1.5 bg-slate-900/60 p-1 rounded-xl border border-slate-700/60 self-start md:self-auto">
+        <div className="flex max-w-full flex-wrap items-center gap-1.5 bg-slate-900/60 p-1 rounded-xl border border-slate-700/60 self-start md:self-auto">
           <button
             onClick={() => setActiveTab('dashboard')}
-            className={`px-4 py-2 rounded-lg text-xs font-semibold flex items-center space-x-1.5 transition-all ${
+            className={`px-2.5 py-2 sm:px-4 rounded-lg text-xs font-semibold flex items-center space-x-1.5 transition-all ${
               activeTab === 'dashboard'
                 ? 'bg-sky-600 text-white shadow-sm'
                 : 'text-slate-300 hover:text-white hover:bg-slate-800'
             }`}
           >
             <UserCheck className="w-3.5 h-3.5" />
-            <span>{currentPersona.id === 'marcus' ? 'Management Dashboard' : 'My Work Hub'}</span>
+            <span>{isManager ? 'Management Dashboard' : 'My Work Hub'}</span>
           </button>
-          
-          <button
-            onClick={() => setActiveTab('chat')}
-            className={`px-4 py-2 rounded-lg text-xs font-semibold flex items-center space-x-1.5 transition-all ${
-              activeTab === 'chat'
-                ? 'bg-sky-600 text-white shadow-sm'
-                : 'text-slate-300 hover:text-white hover:bg-slate-800'
-            }`}
-          >
-            <Sparkles className="w-3.5 h-3.5 text-amber-300" />
-            <span>Ask OPS RELAY</span>
-            <span className="relative flex h-2 w-2 ml-0.5">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-            </span>
-          </button>
-
-          {currentPersona.id === 'marcus' && (
+          {isManager && (
             <button
               onClick={() => setActiveTab('analytics')}
               className={`px-3 py-2 rounded-lg text-xs font-semibold flex items-center space-x-1.5 transition-all ${
@@ -128,43 +111,32 @@ export default function Header({
         </div>
       </div>
 
-      {/* Demo Switcher Ribbon (The Pitch Controller) */}
+      {/* Demo role switcher */}
       <div className="bg-[#002230] border-t border-slate-800 px-4 sm:px-6 py-2">
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between text-xs gap-2">
-          <div className="flex items-center space-x-2 text-slate-300">
-            <span className="font-bold text-sky-400 uppercase tracking-wider text-[11px]">Demo Role Switcher:</span>
-            <span className="text-slate-400 hidden sm:inline">Experience the portal as:</span>
-          </div>
+          <span className="shrink-0 font-bold text-sky-400 uppercase tracking-wider text-[11px]">Demo view</span>
 
-          <div className="flex items-center space-x-2 overflow-x-auto pb-1 sm:pb-0">
-            {Object.values(PERSONAS).map((persona) => {
+          <div className="flex min-w-0 items-center space-x-2 overflow-x-auto p-1" role="group" aria-label="Demo view">
+            {personas.map((persona) => {
               const isSelected = currentPersona.id === persona.id;
               return (
                 <button
                   key={persona.id}
-                  onClick={() => {
-                    setCurrentPersona(persona);
-                    if (persona.id === 'marcus') {
-                      setActiveTab('dashboard');
-                    } else if (activeTab === 'analytics') {
-                      setActiveTab('dashboard');
-                    }
-                  }}
-                  className={`flex items-center space-x-2 px-3 py-1 rounded-full text-xs font-medium transition-all ${
+                  onClick={() => onSelectPersona(persona.id)}
+                  aria-pressed={isSelected}
+                  className={`flex shrink-0 items-center gap-1 px-2 py-1 rounded-full text-xs font-medium transition-all sm:gap-2 sm:px-3 ${
                     isSelected
                       ? 'bg-sky-500 text-slate-950 font-bold shadow-sm ring-2 ring-sky-300'
                       : 'bg-slate-800/80 text-slate-300 hover:bg-slate-700 border border-slate-700'
                   }`}
                 >
-                  <span className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold ${
+                  <span aria-hidden="true" className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold ${
                     isSelected ? 'bg-slate-900 text-sky-300' : 'bg-slate-700 text-slate-200'
                   }`}>
                     {persona.avatar}
                   </span>
                   <span>{persona.name}</span>
-                  <span className={`text-[10px] opacity-75 hidden md:inline`}>
-                    ({persona.id === 'alex' ? 'Cloud Tech' : persona.id === 'priya' ? 'Policy Analyst' : 'Team Lead'})
-                  </span>
+                  <span className="text-[10px] opacity-75 hidden md:inline">({persona.role})</span>
                 </button>
               );
             })}

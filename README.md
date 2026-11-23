@@ -8,24 +8,26 @@
 
 In large government organizations like the Ontario Public Service (OPS), knowledge is fragmented across multiple silos: SharePoint libraries, Confluence spaces, Azure DevOps repos, and corporate intranet policies. Employees regularly lose days hunting for the latest directives, templates, or architecture diagrams.
 
-**OPS RELAY** is a federated, role-based knowledge portal and conversational assistant. Rather than creating a redundant storage repository, OPS RELAY acts as an intelligent, single-pane lens that organizes and renders live authoritative sources based on role and team responsibilities.
+**OPS RELAY** is a prototype for team onboarding and knowledge sharing. Employees can find document links, work through onboarding checklists, and ask the assistant about resources available to their team.
 
-### Key Tenets:
-* **Zero Data Duplication:** Content remains in authoritative systems (SharePoint, Azure, Confluence). OPS RELAY indexes and federates access.
-* **Role-Based Adaptation:** Dynamically transforms based on domain (Technical Engineering vs. Policy & Procurement).
-* **Grounded Conversational Copilot:** Answers questions using verified citations with direct links to official directives. Clear boundary guardrails for unindexed or out-of-scope policies.
-* **Continuous Improvement (Kaizen):** Built-in feedback loops allowing employees to flag outdated instructions directly for content owners.
-* **Accessibility & Official Languages:** Designed to meet Ontario Digital Accessibility Standards (AODA / WCAG 2.1 AA) and the French Language Services Act (FLSA).
+### Team workflows
+
+* **Onboarding.** Managers can add or offboard team members, change their team, mark onboarding complete, and send an in-app reminder. Transfers keep the employee’s checklist and reminder history and update which team documents they see.
+* **Team documents.** Managers can share a source link with all teams or select specific teams. Employees see the links shared with their team in their work hub and assistant.
+* **Team analytics.** Managers can filter by team to review onboarding completion, outstanding follow-ups, reminder history, and document coverage.
+* **Copilot.** Open the floating bird to search your team documents, get links to matching sources, or check onboarding progress from any page.
+
+The demo stores team members, onboarding progress, reminders, and document sharing settings in the current browser. Sharing controls which links appear in the demo. The source systems manage their own permissions.
 
 ---
 
-## 👥 Personas & Domain Tailoring
+## 👥 Demo roles
 
-| Persona | Domain / Role | Pain Point Solved |
+| Person | Role | What to explore |
 | :--- | :--- | :--- |
-| **Alex Tremblay** | Senior Cloud & DevOps Specialist (Technical) | Instantly accesses Azure landing zones, container standards, and Git repos without 3 weeks of link hunting. |
-| **Priya Sharma** | Senior Business & Policy Analyst (Policy / SOW) | Surfaces approved 2026 procurement thresholds and official briefing templates, preventing submission rejections. |
-| **Marcus Vance** | Delivery Manager / Team Lead (Management) | Curates role-based starter packs, monitors onboarding velocity, and resolves knowledge gaps via the Kaizen queue. |
+| **Tanmay Savaj** | Technical Manager | Manage team members, send onboarding reminders, share documents, and review analytics. |
+| **Sneh Patel** | Data Analyst | Find data catalog, dataset quality, and Power BI resources in Data & Analytics. |
+| **Hardik Arora** | Software Developer | Find local setup, pull request review, and release resources in Software Development. |
 
 ---
 
@@ -34,14 +36,14 @@ In large government organizations like the Ontario Public Service (OPS), knowled
 * **Frontend:** React 19, Vite, Tailwind CSS
 * **Icons:** Lucide React
 * **Design Standards:** Ontario Design System palette, accessible high-contrast toggle, bilingual EN/FR support
-* **Security & Auth Model:** Entra ID RBAC token pass-through simulation with FIPPA-compliant PII filtering
+* **Demo access:** Switch between the manager and active employee views in the app.
 
 ---
 
 ## 🛠️ Getting Started
 
 ### Prerequisites
-* Node.js (v18+)
+* Node.js 20.19+ on the Node.js 20 line, or Node.js 22.12+
 * npm (v9+)
 
 ### Installation
@@ -52,7 +54,7 @@ git clone https://github.com/Tanmaysavaj/ops-relay.git
 cd ops-relay
 
 # Install dependencies
-npm install
+npm ci
 
 # Start local development server
 npm run dev

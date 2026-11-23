@@ -1,17 +1,8 @@
 import React from 'react';
 import { 
-  TrendingUp, 
-  Clock, 
-  CheckCircle2, 
-  FileCheck, 
-  Users, 
-  AlertTriangle, 
-  Sparkles,
-  ShieldCheck,
-  ArrowDownRight,
-  ArrowUpRight
+  ArrowDownRight, 
+  ArrowUpRight 
 } from 'lucide-react';
-import { TEAM_MEMBERS, KAIZEN_QUEUE } from '../data/mockData';
 
 export default function ManagerAnalytics() {
   const metrics = [

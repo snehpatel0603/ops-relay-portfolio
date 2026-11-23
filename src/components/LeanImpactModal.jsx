@@ -2,13 +2,8 @@ import React from 'react';
 import { 
   Flame, 
   X, 
-  ArrowRight, 
-  CheckCircle2, 
-  TrendingUp, 
-  Clock, 
-  ShieldCheck, 
   FileCheck,
-  Sparkles
+  TrendingUp 
 } from 'lucide-react';
 
 export default function LeanImpactModal({ onClose }) {

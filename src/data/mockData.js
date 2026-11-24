@@ -261,3 +261,48 @@ export const DOCUMENT_FAQS = {
     }
   ]
 };
+
+/* ---------- General OPS questions (available to every user) ---------- */
+
+// Question wording lives here so the suggestion chips and the answer logic always agree.
+export const GENERAL_QUESTIONS = {
+  paystub: 'How can I see my paystub?',
+  payCalendar: 'When is the next payday or holiday?',
+  events: 'What OPS events are coming up?'
+};
+
+export const HR_PORTAL = {
+  id: 'hr-portal',
+  title: 'OPS HR portal: Payroll › Paycheques',
+  system: 'hrprod.win.gov.on.ca',
+  url: 'https://hrprod.win.gov.on.ca/'
+};
+
+// From the OPS pay and holidays calendar. P = payday, H = holiday. Dates are YYYY-MM-DD.
+export const PAY_CALENDAR = {
+  paydays: ['2026-11-05', '2026-11-19', '2026-12-03', '2026-12-17', '2026-12-31'],
+  holidays: [
+    { date: '2026-11-11', name: 'Remembrance Day' },
+    { date: '2026-12-25', name: 'Christmas Day' },
+    { date: '2026-12-28', name: 'Boxing Day (observed)' }
+  ]
+};
+
+// From the InsideOPS Events Calendar (last updated Nov 20, 2026).
+// `until` is the last day of the event (YYYY-MM-DD), or null for a recurring event.
+export const OPS_EVENTS_CALENDAR = {
+  lastUpdated: 'Nov 20, 2026',
+  url: 'https://intra.ontario.ca/ops-events-calendar',
+  events: [
+    { category: 'Learning and Development', when: 'Nov 24 to 26', until: '2026-11-26', title: '2026 Ontario Geological Survey Virtual Showcase' },
+    { category: 'Learning and Development', when: 'Nov 25, 12:45 p.m.', until: '2026-11-25', title: 'Presentation on First Nations information governance' },
+    { category: 'Learning and Development', when: 'Nov 25, 2 p.m.', until: '2026-11-25', title: 'The ultimate guide to Microsoft Planner' },
+    { category: 'Learning and Development', when: 'Nov 26, 10 a.m.', until: '2026-11-26', title: 'Customize your Copilot Chat experience' },
+    { category: 'Learning and Development', when: 'Nov 26, 1 p.m.', until: '2026-11-26', title: '“IAmA Digital ...” OPSer working with AI' },
+    { category: 'Learning and Development', when: 'Dec 3, 11:30 a.m.', until: '2026-12-03', title: 'International Day of Persons with Disabilities: An OPS celebration' },
+    { category: 'Learning and Development', when: 'Dec 3, 1 p.m.', until: '2026-12-03', title: 'Grief in unexpected places: Cancer, mental health and the holidays' },
+    { category: 'Learning and Development', when: 'Dec 10, 10 a.m.', until: '2026-12-10', title: 'Designing digital: Modernizing early years and child care services' },
+    { category: 'OPS charities', when: 'Thursdays, 1 to 1:30 p.m.', until: null, title: 'United Way’s Impact Thursdays virtual learning sessions' },
+    { category: 'OPS charities', when: 'Dec 1, 1 p.m.', until: '2026-12-01', title: 'BOPSers and United Way present: “From Awareness to Action - Supporting Ontario’s Missing Black Boys”' }
+  ]
+};

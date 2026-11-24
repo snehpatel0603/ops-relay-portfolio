@@ -1,4 +1,4 @@
-import { DOCUMENT_FAQS } from '../data/mockData';
+import { DOCUMENT_FAQS, GENERAL_QUESTIONS, HR_PORTAL, OPS_EVENTS_CALENDAR, PAY_CALENDAR } from '../data/mockData';
 
 const ignoredWords = new Set([
   'about', 'can', 'could', 'doc', 'docs', 'document', 'documents', 'does', 'find', 'for', 'get',
@@ -80,33 +80,118 @@ function faqsFor(documents) {
   return documents.flatMap(document => (DOCUMENT_FAQS[document.id] ?? []).map(faq => ({ ...faq, document })));
 }
 
-export function getSuggestedQuestions(persona, { allDocuments = [], people = [], teams = [] } = {}) {
+// Every view shows the same small number of suggestions: two for the person's role, then the shared ones.
+const MAX_SUGGESTIONS = 5;
+const GENERAL_SUGGESTIONS = [GENERAL_QUESTIONS.paystub, GENERAL_QUESTIONS.payCalendar, GENERAL_QUESTIONS.events];
+
+export function getSuggestedQuestions(persona, { allDocuments = [] } = {}) {
   const documents = allDocuments.filter(document => canAccessDocument(document, persona));
 
   if (isManager(persona)) {
-    const questions = ['Who hasn’t finished onboarding?', 'Give me a team summary'];
-    people.slice(0, 2).forEach(person => questions.push(`What is ${person.name.split(' ')[0]}’s onboarding progress?`));
-    if (people[0]) questions.push(`Which documents can ${people[0].name.split(' ')[0]} access?`);
-    if (teams[0]) questions.push(`Who is on the ${teams[0].name} team?`);
-    questions.push('Which documents are restricted to specific teams?');
-    if (documents.some(document => document.id === 'release-checklist')) {
-      questions.push(DOCUMENT_FAQS['release-checklist'][0].q);
-    }
-    return questions.slice(0, 8);
+    return ['Who hasn’t finished onboarding?', 'Give me a team summary', ...GENERAL_SUGGESTIONS].slice(0, MAX_SUGGESTIONS);
   }
 
   const teamDocuments = documents.filter(document => document.teamIds !== null);
   const sharedDocuments = documents.filter(document => document.teamIds === null);
   const tasks = persona.onboardingTasks ?? [];
   const onboardingDone = tasks.length > 0 && tasks.every(task => task.done);
-  const questions = onboardingDone
-    ? ['Is my onboarding complete?']
-    : ['What’s left in my onboarding?', 'What should I do next?'];
+  const onboardingQuestion = onboardingDone ? 'Is my onboarding complete?' : 'What’s left in my onboarding?';
+  const documentQuestion = [...teamDocuments, ...sharedDocuments]
+    .map(document => DOCUMENT_FAQS[document.id]?.[0]?.q)
+    .find(Boolean);
 
-  teamDocuments.forEach(document => (DOCUMENT_FAQS[document.id] ?? []).slice(0, 2).forEach(faq => questions.push(faq.q)));
-  sharedDocuments.forEach(document => (DOCUMENT_FAQS[document.id] ?? []).slice(0, 1).forEach(faq => questions.push(faq.q)));
-  questions.push('Which documents can I access?');
-  return questions.slice(0, 9);
+  return [onboardingQuestion, documentQuestion, ...GENERAL_SUGGESTIONS].filter(Boolean).slice(0, MAX_SUGGESTIONS);
+}
+
+/* ---------- General OPS answers (paystubs, pay calendar, events) ---------- */
+
+function parseDay(iso) {
+  const [year, month, day] = iso.split('-').map(Number);
+  return new Date(year, month - 1, day);
+}
+
+function startOfDay(date) {
+  return new Date(date.getFullYear(), date.getMonth(), date.getDate());
+}
+
+const longDay = date => date.toLocaleDateString('en-CA', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+const shortDay = date => date.toLocaleDateString('en-CA', { weekday: 'short', month: 'short', day: 'numeric' });
+
+function answerPaystub() {
+  return {
+    answer: [
+      'To see your paystubs:',
+      `1. Go to ${HR_PORTAL.url}`,
+      '2. Select Payroll.',
+      '3. Choose the Paycheques option.',
+      '',
+      'You’ll then have access to all of your paystubs.'
+    ].join('\n'),
+    citations: [HR_PORTAL]
+  };
+}
+
+function answerPayCalendar(now) {
+  const today = startOfDay(now);
+  const paydays = PAY_CALENDAR.paydays.map(parseDay).filter(date => date >= today);
+  const holidays = PAY_CALENDAR.holidays
+    .map(holiday => ({ ...holiday, date: parseDay(holiday.date) }))
+    .filter(holiday => holiday.date >= today);
+  const lines = [];
+
+  if (paydays.length) {
+    const [next, ...later] = paydays;
+    lines.push(next.getTime() === today.getTime() ? `Today is a payday (${longDay(next)}).` : `Your next payday is ${longDay(next)}.`);
+    if (later.length) lines.push('', 'Later paydays:', ...later.map(date => `• ${shortDay(date)}`));
+  } else {
+    lines.push('There are no more paydays left on the pay calendar.');
+  }
+
+  lines.push('');
+
+  if (holidays.length) {
+    const [next, ...later] = holidays;
+    lines.push(`The next holiday is ${longDay(next.date)} (${next.name}).`);
+    if (later.length) lines.push('', 'Later holidays:', ...later.map(holiday => `• ${shortDay(holiday.date)}: ${holiday.name}`));
+  } else {
+    lines.push('There are no more holidays left on the pay calendar.');
+  }
+
+  lines.push('', 'Dates come from the OPS pay and holidays calendar for November and December 2026.');
+  return { answer: lines.join('\n'), citations: [] };
+}
+
+function answerEvents(now) {
+  const today = startOfDay(now);
+  const upcoming = OPS_EVENTS_CALENDAR.events.filter(event => !event.until || parseDay(event.until) >= today);
+  const citations = [{
+    id: 'ops-events-calendar',
+    title: 'OPS Events Calendar',
+    system: 'InsideOPS',
+    url: OPS_EVENTS_CALENDAR.url
+  }];
+
+  if (!upcoming.length) {
+    return { answer: `There are no upcoming events on the OPS Events Calendar (last updated ${OPS_EVENTS_CALENDAR.lastUpdated}).`, citations };
+  }
+
+  const categories = [...new Set(upcoming.map(event => event.category))];
+  const sections = categories.map(category => [
+    category,
+    ...upcoming.filter(event => event.category === category).map(event => `• ${event.when}: ${event.title}`)
+  ].join('\n'));
+
+  return {
+    answer: [`Upcoming OPS events (calendar last updated ${OPS_EVENTS_CALENDAR.lastUpdated}):`, ...sections].join('\n\n'),
+    citations
+  };
+}
+
+function answerGeneral(query, now) {
+  if (/\b(?:pay ?stubs?|pay ?cheques?|pay ?checks?|pay ?slips?|payroll)\b/.test(query)) return answerPaystub();
+  if (/\b(?:pay ?days?|pay dates?|holidays?|next pay|when (?:do|will|am) i (?:get )?paid)\b/.test(query)) return answerPayCalendar(now);
+  if (/\b(?:events?|learning sessions?|impact thursdays?|united way)\b/.test(query)) return answerEvents(now);
+  return null;
 }
 
 /* ---------- Onboarding ---------- */
@@ -280,6 +365,9 @@ export function queryKnowledgeEngine(userInput, currentPersona, allDocuments = [
   const faqs = faqsFor(documents);
   const exactFaq = faqs.find(faq => normalize(faq.q) === query);
   if (exactFaq) return { answer: exactFaq.a, citations: [cite(exactFaq.document)] };
+
+  const generalAnswer = answerGeneral(query, context.now ?? new Date());
+  if (generalAnswer) return generalAnswer;
 
   if (manager) {
     const managerAnswer = answerManager(query, fullContext, allDocuments);

@@ -189,3 +189,75 @@ export const TEAM_MEMBERS = [
     joined: '2026-11-02'
   }
 ];
+
+// Ready-made questions and answers for each document, keyed by document id.
+// The chatbot uses these for its suggested questions, and only for documents
+// the signed-in user is allowed to see.
+export const DOCUMENT_FAQS = {
+  'data-catalog': [
+    {
+      q: 'How do I find the right dataset in the data catalog?',
+      a: 'Search the Microsoft Purview Data Map by name or keyword, open the asset, and check its owner and classification. Confirm it is the right source before you request access.'
+    },
+    {
+      q: 'Who owns a dataset, and how do I request access?',
+      a: 'Open the dataset’s details page in Purview to see its owner or steward. Check the classification first, then contact the owner to request access.'
+    }
+  ],
+  'dataset-quality': [
+    {
+      q: 'What should I check before publishing a dataset?',
+      a: 'Profile the data in Power Query. Check column quality for missing values and errors, and column distribution for unexpected values, before you publish.'
+    },
+    {
+      q: 'How do I spot duplicate IDs in a dataset?',
+      a: 'The checklist covers empty values and errors but does not have a duplicate-ID example yet. In Power Query, turn on column distribution for the ID column. If the distinct count is lower than the row count, there are duplicates. You can use “Flag an issue” to ask for an example to be added.'
+    }
+  ],
+  'power-bi-report': [
+    {
+      q: 'How do I publish a Power BI report?',
+      a: 'Connect your data in Power BI Desktop, build your visuals, then publish the report to the appropriate workspace.'
+    },
+    {
+      q: 'Where should I publish my first draft dashboard?',
+      a: 'Publish drafts to the test workspace from Power BI Desktop. Move a report to the production workspace only after it has been reviewed.'
+    }
+  ],
+  'local-development': [
+    {
+      q: 'How do I run the app on my machine?',
+      a: 'Install Node.js and npm, install the project dependencies, then start the Vite development server.'
+    },
+    {
+      q: 'Which checks should I run before I push code?',
+      a: 'Run the lint and build checks from the setup guide. Both should pass locally before you open a pull request.'
+    }
+  ],
+  'pull-request': [
+    {
+      q: 'What should a good pull request include?',
+      a: 'A clear explanation of what changed and why, and a requested reviewer. Check the CI results before you merge.'
+    },
+    {
+      q: 'What do I check before merging a pull request?',
+      a: 'Make sure CI has passed, your reviewer has approved, and the description matches the final changes.'
+    }
+  ],
+  'release-checklist': [
+    {
+      q: 'What do I check before a release?',
+      a: 'Confirm the build passed, review the deployment environment and its approval rules, and confirm who is responsible for verifying the release.'
+    },
+    {
+      q: 'Who approves a deployment?',
+      a: 'Approval depends on the deployment environment’s rules. Check which reviewers are required for that environment before you deploy.'
+    }
+  ],
+  'digital-service-standard': [
+    {
+      q: 'What does the Digital Service Standard say about accessibility and privacy?',
+      a: 'It asks teams to design for accessibility, protect privacy, and use user research when building reports and digital services. It applies to every team.'
+    }
+  ]
+};

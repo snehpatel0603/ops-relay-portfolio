@@ -3,6 +3,8 @@
 export const PERSONAS = {
   alex: {
     id: 'alex',
+    teamId: 'cloud',  
+    isManager: false, 
     name: 'Alex Tremblay',
     role: 'Senior Cloud & DevOps Specialist',
     ministry: 'Ministry of Public and Business Service Delivery and Procurement (MPBSDP)',
@@ -51,6 +53,8 @@ export const PERSONAS = {
   },
   priya: {
     id: 'priya',
+    teamId: 'policy', 
+    isManager: false,
     name: 'Priya Sharma',
     role: 'Senior Business & Policy Analyst',
     ministry: 'Ministry of Public and Business Service Delivery and Procurement (MPBSDP)',
@@ -80,6 +84,8 @@ export const PERSONAS = {
   },
   marcus: {
     id: 'marcus',
+    teamId: null,     
+    isManager: true, 
     name: 'Marcus Vance',
     role: 'Delivery Manager / Team Lead',
     ministry: 'Ministry of Public and Business Service Delivery and Procurement (MPBSDP)',
@@ -106,6 +112,8 @@ export const FEDERATED_SOURCES = [
   {
     id: 'res-1',
     title: 'Cloud Architecture & Multi-Zone Container Standards 2026',
+    teamIds: ['cloud'], 
+    content: 'Every Azure resource group and subscription must have 4 mandatory tags: **Environment** (dev, staging or prod), **CostCenter** (MPBSDP-CC-4810), **DataClassification** (Protected-A or Protected-B) and **OwnerContact** (a valid ministry distribution email). Protected B landing zone: multi-zone AKS clusters must use automated Entra ID RBAC tokens with no persistent admin accounts. All code must pass SonarQube and container vulnerability scans before deployment.',
     system: 'Confluence',
     systemColor: 'bg-blue-600',
     category: 'Architecture & Infrastructure',
@@ -122,6 +130,8 @@ export const FEDERATED_SOURCES = [
   {
     id: 'res-2',
     title: 'Digital Platform Repositories & Release Pipelines',
+    teamIds: ['cloud'],
+    content: 'The core git repository is at https://dev.azure.com/ontario-mpbsdp/EnterpriseDelivery/_git (clone it from Azure DevOps). It holds Terraform and Bicep modules, automated build pipelines and container registry access. Releases go through the CI/CD pipeline and must pass the SonarQube and container scan gates before deployment. For access problems contact cloud-devops@ontario.ca.', 
     system: 'Azure DevOps',
     systemColor: 'bg-sky-600',
     category: 'Development & Code',
@@ -138,6 +148,8 @@ export const FEDERATED_SOURCES = [
   {
     id: 'res-3',
     title: 'Cyber Security Threat Risk Assessment (TRA) & PIA Sign-Off',
+    teamIds: ['cloud', 'policy'],
+    content: 'Before launching any new digital service or feature you must complete the Cyber Security and Privacy Gate. A **Threat Risk Assessment (TRA)** is required for all Protected A and Protected B workloads: submit the TRA intake spreadsheet to the Cyber Security Operations Division (CSOD). A **Privacy Impact Assessment (PIA)** is required under FIPPA if the application collects, stores or processes personal information. CSOD reviews take about 10 business days.',
     system: 'SharePoint',
     systemColor: 'bg-teal-700',
     category: 'Security & Privacy',
@@ -154,6 +166,8 @@ export const FEDERATED_SOURCES = [
   {
     id: 'res-3b',
     title: 'API Design & Integration Gateway Specifications',
+    teamIds: ['cloud'],
+content: 'Public service APIs must follow RESTful conventions, use OAuth2 bearer tokens for authentication, and respect the rate-limiting rules set by the Digital Integration Office. All APIs are published through the integration gateway. Contact api-governance@ontario.ca for gateway onboarding or exceptions.',
     system: 'Confluence',
     systemColor: 'bg-blue-600',
     category: 'Architecture & Infrastructure',
@@ -172,6 +186,8 @@ export const FEDERATED_SOURCES = [
   {
     id: 'res-4',
     title: 'OPS Centralized Procurement Directive (Oct 2026 Revision)',
+    teamIds: ['policy', 'cloud'],
+    content: 'Procurement thresholds for buying goods or services: **$0 to $25,000** needs 1 written quote (a Vendor of Record is recommended), approved by your Manager. **$25,000 to $100,000** needs at least 3 written competitive bids from pre-qualified VOR vendors, approved by the Branch Director. **Over $100,000** requires a formal open tender or Deputy Minister sole-source justification. Use the 2026 Standard Statement of Work (SOW) v3.1 without changing the legal terms. Sole-source (non-competitive) contracts over $100,000 need a business case, ADM sign-off and Deputy Minister approval; over $250,000 needs Treasury Board approval.',
     system: 'Corporate Intranet',
     systemColor: 'bg-indigo-700',
     category: 'Procurement & Directives',
@@ -188,6 +204,8 @@ export const FEDERATED_SOURCES = [
   {
     id: 'res-5',
     title: 'Approved Briefing Note Standards (MBN & DMBN 2026)',
+    teamIds: ['policy'],
+content: 'Minister and Deputy Minister Briefing Notes (MBN and DMBN) are a **maximum of 2 pages**, in **Arial 12 pt** with **1-inch margins** on all sides. Required headings in order: ISSUE, BACKGROUND, CURRENT STATUS & ANALYSIS, RECOMMENDATION / NEXT STEPS. Supplementary data goes in appendices. The note must be endorsed by the Branch Director and the ADM. Always use the 2026 Word template, never an older saved copy.',
     system: 'SharePoint',
     systemColor: 'bg-teal-700',
     category: 'Briefings & Governance',
@@ -204,6 +222,8 @@ export const FEDERATED_SOURCES = [
   {
     id: 'res-6',
     title: 'Vendor of Record (VOR) IT Consulting & Software Catalog',
+    teamIds: ['policy'],
+    content: 'The Vendor of Record (VOR) master list contains pre-qualified vendors for software licences, cloud integration partners and technical contractors across Ontario ministries. Use it when buying or purchasing IT services. Purchases from $25,000 to $100,000 must invite 3 bids from VOR vendors. For questions or to request a vendor be added, contact vor-support@ontario.ca.',
     system: 'Corporate Intranet',
     systemColor: 'bg-indigo-700',
     category: 'Procurement & Directives',
@@ -220,6 +240,8 @@ export const FEDERATED_SOURCES = [
   {
     id: 'res-7',
     title: 'Travel, Meal and Hospitality Expenses Directive',
+    teamIds: ['policy'],
+    content: 'Daily meal allowances (per diem, no receipts needed): **breakfast $15** (if leaving before 7:00 AM), **lunch $20**, **dinner $30** (if returning after 6:30 PM), for a **maximum of $65 per day**. Alcohol is never reimbursable. Vehicle mileage is **$0.43/km** for government business travel in southern Ontario. Submit expense claims in the WIN/Finance portal within 30 days of travel, with manager pre-approval.',
     system: 'Corporate Intranet',
     systemColor: 'bg-indigo-700',
     category: 'Procurement & Directives',
@@ -353,4 +375,9 @@ export const TEAM_MEMBERS = [
   { id: 'tm-3', name: 'David Chen', role: 'I&IT Policy Co-op Student', pack: 'Procurement & Governance', status: 'Onboarding (40%)', joined: 'Nov 20, 2026' },
   { id: 'tm-4', name: 'Nadia El-Khoury', role: 'Solutions Architect', pack: 'Cloud & Infrastructure', status: 'Active (100%)', joined: 'Aug 10, 2024' },
   { id: 'tm-5', name: 'Jordan Miller', role: 'Product Manager (ServiceOntario)', pack: 'Product Delivery', status: 'Active (100%)', joined: 'Mar 22, 2025' }
+];
+
+export const TASKS = [
+  { id: 't1', title: 'Complete TRA checklist', assigneeId: 'alex',  teamId: 'cloud',  status: 'todo', due: 'Dec 1, 2026' },
+  { id: 't2', title: 'Review VOR renewals',    assigneeId: 'priya', teamId: 'policy', status: 'todo', due: 'Dec 5, 2026' },
 ];

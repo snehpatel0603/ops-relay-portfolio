@@ -5,7 +5,7 @@ import ManagerDashboard from './components/ManagerDashboard';
 import ManagerAnalytics from './components/ManagerAnalytics';
 import AssistantChat from './components/AssistantChat';
 import KaizenFlagModal from './components/KaizenFlagModal';
-import { PERSONAS } from './data/mockData';
+import { PERSONAS, FEDERATED_SOURCES, TASKS, TEAM_MEMBERS } from './data/mockData';
 import { ShieldCheck, Sparkles } from 'lucide-react';
 
 export default function App() {
@@ -15,6 +15,9 @@ export default function App() {
   const [language, setLanguage] = useState('EN');
   const [flagModalSource, setFlagModalSource] = useState(null);
   const [toastMessage, setToastMessage] = useState(null);
+  const [documents, setDocuments] = useState(FEDERATED_SOURCES);
+const [tasks, setTasks] = useState(TASKS);
+const [employees, setEmployees] = useState(TEAM_MEMBERS);
 
   const showToast = (msg) => {
     setToastMessage(msg);
@@ -50,6 +53,9 @@ export default function App() {
         {activeTab === 'chat' ? (
           <AssistantChat 
             currentPersona={currentPersona}
+            documents={documents} 
+            tasks={tasks} 
+            employees={employees}
             onOpenFlagModal={(source) => setFlagModalSource(source)}
             highContrast={highContrast}
           />
@@ -58,10 +64,12 @@ export default function App() {
         ) : currentPersona.id === 'marcus' ? (
           <ManagerDashboard
             persona={currentPersona}
+            documents={documents} setDocuments={setDocuments} employees={employees} setEmployees={setEmployees} tasks={tasks} setTasks={setTasks}
           />
         ) : (
           <EmployeeDashboard
             persona={currentPersona}
+            documents={documents} tasks={tasks}
             onOpenFlagModal={(source) => setFlagModalSource(source)}
             onAskQuestion={() => setActiveTab('chat')}
             highContrast={highContrast}

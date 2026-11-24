@@ -14,7 +14,7 @@ import {
 } from 'lucide-react';
 import { queryKnowledgeEngine } from '../utils/aiKnowledgeEngine';
 
-export default function AssistantChat({ currentPersona, onOpenFlagModal }) {
+export default function AssistantChat({ currentPersona, documents, tasks, employees, onOpenFlagModal }) {
   const [messages, setMessages] = useState([
     {
       id: 'welcome',
@@ -62,7 +62,7 @@ export default function AssistantChat({ currentPersona, onOpenFlagModal }) {
 
     // Simulate smart AI response generation
     setTimeout(() => {
-      const responseData = queryKnowledgeEngine(textToSend, currentPersona);
+      const responseData = queryKnowledgeEngine(textToSend, currentPersona, { documents, tasks, employees });
       
       const assistantMessage = {
         id: `assistant-${Date.now()}`,

@@ -6,6 +6,7 @@ import ManagerAnalytics from './components/ManagerAnalytics';
 import FloatingCopilot from './components/FloatingCopilot';
 import KaizenFlagModal from './components/KaizenFlagModal';
 import { PERSONAS, TEAMS } from './data/mockData';
+import { canAccessDocument } from './utils/aiKnowledgeEngine';
 import useTeamWorkspace from './data/useTeamWorkspace';
 import { ShieldCheck, Sparkles } from 'lucide-react';
 
@@ -19,9 +20,8 @@ export default function App() {
   const [toastMessage, setToastMessage] = useState(null);
   const currentPersona = workspace.personas.find(persona => persona.id === personaId) ?? PERSONAS.tanmay;
   const isManager = currentPersona.id === PERSONAS.tanmay.id;
-  const sharedDocuments = isManager ? workspace.documents : workspace.documents.filter(document => (
-    document.teamIds === null || document.teamIds.includes(currentPersona.teamId)
-  ));
+  const sharedDocuments = workspace.documents.filter(document => canAccessDocument(document, currentPersona));
+  const employeePeople = workspace.personas.filter(persona => persona.personaType === 'employee');
 
   function switchPersona(id) {
     setPersonaId(id);
@@ -115,9 +115,11 @@ export default function App() {
       </footer>
 
       <FloatingCopilot
-        key={currentPersona.id}
         currentPersona={currentPersona}
-        sharedDocuments={sharedDocuments}
+        allDocuments={workspace.documents}
+        people={employeePeople}
+        teams={TEAMS}
+        manager={PERSONAS.tanmay}
         onOpenFlagModal={setFlagModalSource}
         highContrast={highContrast}
       />

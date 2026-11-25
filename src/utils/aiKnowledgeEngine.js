@@ -3,8 +3,24 @@ import { DOCUMENT_FAQS, GENERAL_QUESTIONS, HR_PORTAL, OPS_EVENTS_CALENDAR, PAY_C
 const ignoredWords = new Set([
   'about', 'can', 'could', 'doc', 'docs', 'document', 'documents', 'does', 'find', 'for', 'get',
   'have', 'how', 'need', 'our', 'say', 'should', 'show', 'team', 'tell', 'the', 'this', 'use',
-  'want', 'what', 'where', 'which', 'with', 'would', 'you', 'your', 'who', 'are', 'before'
+  'want', 'what', 'where', 'which', 'with', 'would', 'you', 'your', 'who', 'are', 'before', 'ontario'
 ]);
+
+const ALLOWED_SHORT_WORDS = new Set(['hr', 'it', 'ui', 'ci', 'qa', 'pr']);
+
+const SYNONYMS = {
+  laptop: ['hardware', 'equipment', 'computer'],
+  laptops: ['hardware', 'equipment', 'computer'],
+  computer: ['hardware', 'equipment'],
+  computers: ['hardware', 'equipment'],
+  pc: ['hardware', 'equipment'],
+  monitor: ['hardware', 'equipment'],
+  monitors: ['hardware', 'equipment'],
+  org: ['organization', 'organizational'],
+  hiring: ['hr', 'recruitment'],
+  recruit: ['hiring', 'hr'],
+  recruitment: ['hiring', 'hr']
+};
 
 const RESTRICTED_PEOPLE =
   'I can only share your own information. Details about other employees, such as their onboarding progress or tasks, are available to managers only.';
@@ -16,9 +32,20 @@ function normalize(text = '') {
 }
 
 function searchTerms(text) {
-  return new Set(normalize(text).split(' ')
-    .filter(word => word.length >= 3 && !ignoredWords.has(word))
-    .map(word => word.replace(/([^s])s$/, '$1')));
+  const words = normalize(text).split(' ')
+    .filter(word => (word.length >= 3 || ALLOWED_SHORT_WORDS.has(word)) && !ignoredWords.has(word))
+    .map(word => word.replace(/([^s])s$/, '$1'));
+
+  const result = new Set(words);
+  for (const word of words) {
+    const syns = SYNONYMS[word];
+    if (syns) {
+      for (const syn of syns) {
+        result.add(syn);
+      }
+    }
+  }
+  return result;
 }
 
 function hasWord(query, word) {
@@ -340,10 +367,22 @@ function asksAboutOthersInGeneral(query) {
   return others.test(query) && topic.test(query);
 }
 
+function isOutOfScope(query) {
+  return /\b(?:premier|prime minister|mayor|politics|weather|cafeteria)\b/.test(query);
+}
+
 /* ---------- Main entry point ---------- */
 
 export function queryKnowledgeEngine(userInput, currentPersona, allDocuments = [], context = {}) {
   const query = normalize(userInput);
+
+  if (isOutOfScope(query)) {
+    return {
+      answer: 'I’m not trained on that topic yet, but it’s something we’re developing. For now, I can help with:\n• Onboarding questions\n• OPS platform guides (WIN, LearnON, InfoGO, EWRS, etc.)\n• Your team’s specific documents\n• General pay and calendar information\n\nTry asking “What’s left in my onboarding?” or “List documents” to see what I can help with.',
+      citations: []
+    };
+  }
+
   const people = context.people ?? [];
   const teams = context.teams ?? [];
   const fullContext = { ...context, people, teams };
@@ -422,13 +461,13 @@ export function queryKnowledgeEngine(userInput, currentPersona, allDocuments = [
       const overlap = [...terms].filter(word => faqTerms.has(word)).length;
       return { faq, overlap, ratio: overlap / Math.max(1, Math.min(terms.size, faqTerms.size)) };
     })
-    .filter(match => match.overlap >= 2 && match.ratio >= 0.6)
+    .filter(match => match.overlap >= Math.min(2, terms.size) && match.ratio >= 0.6)
     .sort((a, b) => b.overlap - a.overlap || b.ratio - a.ratio)[0];
   if (fuzzyFaq) return { answer: fuzzyFaq.faq.a, citations: [cite(fuzzyFaq.faq.document)] };
 
   const matches = documents
     .map(document => ({ document, score: scoreDocument(document, terms) }))
-    .filter(match => match.score > 0)
+    .filter(match => match.score >= 2)
     .sort((a, b) => b.score - a.score);
 
   // If the best match is a document this person can't open, say so instead of returning a weaker one.

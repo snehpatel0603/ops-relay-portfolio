@@ -144,10 +144,10 @@ export const FEDERATED_SOURCES = [
   },
   {
     id: 'insideops',
-    title: 'InsideOPS',
+    title: 'InsideOPS - Enterprise Intranet',
     system: 'InsideOPS',
     systemColor: 'bg-slate-700',
-    category: 'Enterprise Portal',
+    category: 'Enterprise Intranet & Portal',
     teamIds: null,
     ownerBranch: 'Enterprise Services',
     lastReviewed: 'Nov 24, 2026',
@@ -218,7 +218,7 @@ export const FEDERATED_SOURCES = [
     lastReviewed: 'Nov 24, 2026',
     sensitivityLabel: 'Public',
     url: 'https://intra.sd.its.gov.on.ca/ONRequest',
-    description: 'Submit requests for hardware, software, system access, shared drives, and specialized application permissions. Your central IT service desk portal.'
+    description: 'Submit requests for hardware, software, laptops, computers, monitors, system access, shared drives, and specialized application permissions. Your central IT service desk portal.'
   },
   {
     id: 'learnon',
@@ -388,7 +388,15 @@ export const DOCUMENT_FAQS = {
       a: 'Open InfoGO, search your branch or team name, and select the organizational view to see the reporting structure.'
     },
     {
+      q: 'How do I find my team org chart?',
+      a: 'Open InfoGO, search your branch or team name, and select the organizational view to see the reporting structure.'
+    },
+    {
       q: 'How do I find HR contacts?',
+      a: 'Search InfoGO (https://infogo.gov.on.ca/) for HR or Human Resources. You can filter by ministry to find your branch HR team.'
+    },
+    {
+      q: 'Who is HR?',
       a: 'Search InfoGO (https://infogo.gov.on.ca/) for HR or Human Resources. You can filter by ministry to find your branch HR team.'
     },
     {
@@ -424,6 +432,14 @@ export const DOCUMENT_FAQS = {
     {
       q: 'How do I order new hardware or software?',
       a: 'Open ON Request and select Hardware or Software. Fill in your requirements, attach any quotes if needed, and submit for approval.'
+    },
+    {
+      q: 'How do I order a laptop or hardware?',
+      a: 'Open ON Request and select Hardware or Software. Fill in your requirements, attach any quotes if needed, and submit for approval.'
+    },
+    {
+      q: 'I need a laptop or computer',
+      a: 'Open ON Request and select Hardware or Software. Fill in your requirements, attach any quotes if needed, and submit for approval.'
     }
   ],
   'learnon': [
@@ -448,6 +464,10 @@ export const DOCUMENT_FAQS = {
   ],
   'insideops': [
     {
+      q: 'Where is the intranet?',
+      a: 'InsideOPS (https://intra.ontario.ca/) is the central intranet for employee news, policy updates, and executive messages.'
+    },
+    {
       q: 'Where do I find OPS announcements and news?',
       a: 'Visit InsideOPS (https://intra.ontario.ca/) for the latest enterprise announcements, ministry news, policy updates, and leadership communications.'
     },
@@ -468,10 +488,10 @@ export const GENERAL_QUESTIONS = {
 };
 
 export const HR_PORTAL = {
-  id: 'hr-portal',
-  title: 'OPS HR portal: Payroll > Paycheques',
-  system: 'hrprod.win.gov.on.ca',
-  url: 'https://hrprod.win.gov.on.ca/'
+  id: 'win',
+  title: 'WIN - Workforce Information Network',
+  system: 'WIN',
+  url: 'https://hrprod.win.gov.on.ca/psp/hr92ss/'
 };
 
 // From the OPS pay and holidays calendar. P = payday, H = holiday. Dates are YYYY-MM-DD.

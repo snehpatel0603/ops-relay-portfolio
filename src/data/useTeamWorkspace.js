@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { FEDERATED_SOURCES, PERSONAS, TEAMS, TEAM_MEMBERS } from './mockData';
 
-const STORAGE_KEY = 'ops-relay.team-workspace.v1';
+const STORAGE_KEY = 'ops-relay.team-workspace.v2';
 
 const systemColors = {
   SharePoint: 'bg-teal-600',
@@ -16,9 +16,20 @@ function createId() {
 
 function readWorkspace() {
   try {
-    const saved = JSON.parse(window.localStorage.getItem(STORAGE_KEY));
+    const raw = window.localStorage.getItem(STORAGE_KEY) || window.localStorage.getItem('ops-relay.team-workspace.v1');
+    const saved = raw ? JSON.parse(raw) : null;
     if (Array.isArray(saved?.members) && Array.isArray(saved?.documents)) {
-      return saved;
+      const savedDocMap = new Map(saved.documents.map(doc => [doc.id, doc]));
+      const mergedDocs = FEDERATED_SOURCES.map(source => {
+        const existing = savedDocMap.get(source.id);
+        return existing ? { ...source, teamIds: existing.teamIds ?? source.teamIds } : source;
+      });
+      for (const doc of saved.documents) {
+        if (!FEDERATED_SOURCES.some(s => s.id === doc.id)) {
+          mergedDocs.push(doc);
+        }
+      }
+      return { ...saved, documents: mergedDocs };
     }
   } catch {
     // The demo also works in browsers that restrict storage.

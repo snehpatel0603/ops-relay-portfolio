@@ -442,10 +442,9 @@ export function queryKnowledgeEngine(userInput, currentPersona, allDocuments = [
     return answerFromDocuments(bestMatches.map(match => match.document));
   }
 
+  // Not trained on this topic
   return {
-    answer: documents.length > 0
-      ? 'I couldn’t find a matching document. Try the title, a specific topic, or “List documents” to see what’s available.'
-      : 'There are no documents in your library yet. You can still ask about onboarding.',
+    answer: `I’m not trained on that topic yet, but it’s something we’re developing. For now, I can help with:\n• Onboarding questions\n• OPS platform guides (WIN, LearnON, InfoGO, EWRS, etc.)\n• Your team’s specific documents\n• General pay and calendar information\n\nTry asking “What’s left in my onboarding?” or “List documents” to see what I can help with.`,
     citations: []
   };
 }

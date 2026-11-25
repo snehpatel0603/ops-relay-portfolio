@@ -50,8 +50,8 @@ The demo stores team members, onboarding progress, reminders, and document shari
 
 ```bash
 # Clone the repository
-git clone https://github.com/Tanmaysavaj/ops-relay.git
-cd ops-relay
+git clone https://github.com/snehpatel0603/ops-relay-portfolio.git
+cd ops-relay-portfolio
 
 # Install dependencies
 npm ci
@@ -68,6 +68,7 @@ Visit `http://localhost:5173` to explore the interactive prototype.
 
 * `npm run dev`: Starts the Vite development server with hot module replacement.
 * `npm run build`: Compiles and bundles production-ready assets to `dist/`.
+* `npm run build:portfolio` builds the app for `/ops-relay/` and writes the result to `dist/`.
 * `npm run lint`: Runs fast Oxlint code quality verification.
 * `npm run preview`: Locally previews the production build.
 
@@ -75,13 +76,11 @@ Visit `http://localhost:5173` to explore the interactive prototype.
 
 ## 🚀 CI/CD & Deployment
 
-### 1. Vercel Production Deployment
-This repository is configured for automatic deployment via **Vercel**:
-* `vercel.json` provides single-page application (SPA) routing rewrites and build definitions.
-* Commits to `main` automatically deploy to production.
-* Pull requests generate preview deployments for staging review.
+### Portfolio deployment on Netlify
 
-### 2. Automated Branch Protection (GitHub Actions)
+Run `npm ci` and `npm run build:portfolio` from this repository. In the portfolio repository, place the contents of `dist/` in `ops-relay/` inside the Netlify publish directory. Netlify serves `ops-relay/index.html` and its assets at `/ops-relay/`.
+
+### Automated Branch Protection (GitHub Actions)
 A GitHub Actions workflow (`.github/workflows/ci.yml`) runs on every push and pull request to `main` and `development`:
 * **Linting:** Enforces zero code-quality errors via Oxlint.
 * **Build Verification:** Executes `vite build` to guarantee bundle integrity.

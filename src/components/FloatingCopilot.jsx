@@ -174,7 +174,7 @@ export default function FloatingCopilot({
                       </p>
                     )}
                     <p className="whitespace-pre-line break-words leading-relaxed">
-                      <span className="sr-only">Copilot said </span>{message.answer}
+                      <span className="sr-only">OPS Relay said </span>{message.answer}
                     </p>
 
                     {message.citations.length > 0 && (
@@ -205,7 +205,7 @@ export default function FloatingCopilot({
                         <span aria-live="polite">{copyStatus?.id === message.id ? copyStatus.message : 'Copy answer'}</span>
                       </button>
                       {onOpenFlagModal && (
-                        <button type="button" onClick={() => onOpenFlagModal(message.citations[0] ?? { title: 'Copilot feedback', system: 'OPS Relay' })} className={`flex items-center gap-1 rounded-sm hover:underline ${focusClass}`}>
+                        <button type="button" onClick={() => onOpenFlagModal(message.citations[0] ?? { title: 'OPS Relay feedback', system: 'OPS Relay' })} className={`flex items-center gap-1 rounded-sm hover:underline ${focusClass}`}>
                           <Flag className="h-3.5 w-3.5" aria-hidden="true" /> Flag an issue
                         </button>
                       )}
@@ -240,7 +240,7 @@ export default function FloatingCopilot({
           >
             <input
               ref={inputRef}
-              aria-label="Message for Copilot"
+              aria-label="Message for OPS Relay"
               type="text"
               value={input}
               onChange={event => setInput(event.target.value)}

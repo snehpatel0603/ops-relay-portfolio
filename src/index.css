@@ -8,6 +8,25 @@
   }
 }
 
+/* A light inner ring and a dark outline remain visible on both header and card surfaces. */
+:is(a[href], button, input, select, textarea, summary):focus-visible {
+  outline: 2px solid #075985;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px #fff;
+}
+
+@media (forced-colors: active) {
+  :is(a[href], button, input, select, textarea, summary):focus-visible {
+    outline-color: Highlight;
+    box-shadow: none;
+  }
+}
+
+:is(input, textarea)::placeholder {
+  color: #475569;
+  opacity: 1;
+}
+
 /* Custom scrollbars for chat and cards */
 ::-webkit-scrollbar {
   width: 6px;

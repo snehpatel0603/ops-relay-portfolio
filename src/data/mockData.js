@@ -1,26 +1,25 @@
+import { ACCESSIBILITY_FAQS, ACCESSIBILITY_GUIDE } from './accessibilityGuide';
+
 const ministry = 'Ministry of Public and Business Service Delivery and Procurement (MPBSDP)';
 const branch = 'Enterprise Digital Platforms Branch';
-
-export const TEAMS = [
-  { id: 'data', name: 'Data & Analytics' },
-  { id: 'engineering', name: 'Software Development' }
-];
+const issuesManagement = 'Issues Management';
+const issuesGuideBase = `${import.meta.env?.BASE_URL ?? '/'}guides/issues-management/`;
 
 export const PERSONAS = {
-  tanmay: {
-    id: 'tanmay',
-    name: 'Tanmay Savaj',
+  manager: {
+    id: 'manager',
+    name: 'Sneh Patel',
     role: 'Technical Manager',
-    avatar: 'TS',
+    avatar: 'SP',
     ministry,
     branch,
     personaType: 'management'
   },
-  sneh: {
-    id: 'sneh',
-    name: 'Sneh Patel',
+  dataAnalyst: {
+    id: 'data-analyst',
+    name: 'Tanmay Savaj',
     role: 'Data Analyst',
-    avatar: 'SP',
+    avatar: 'TS',
     ministry,
     branch,
     personaType: 'employee',
@@ -47,10 +46,101 @@ export const PERSONAS = {
       { id: 3, text: 'Open a test pull request and review the CI checks', done: true, source: 'GitHub' },
       { id: 4, text: 'Walk through the release checklist with a teammate', done: true, source: 'Team documents' }
     ]
+  },
+  maya: {
+    id: 'maya',
+    name: 'Maya Chen',
+    role: 'Issues Officer',
+    avatar: 'MC',
+    ministry,
+    branch: issuesManagement,
+    personaType: 'employee',
+    teamId: 'issues',
+    onboardingTasks: [
+      { id: 1, text: 'Confirm access to the team workspace', done: true, source: 'Team workspace' },
+      { id: 2, text: 'Run a practice media scan and file a sample clipping', done: false, source: 'Media Scan and Clipping Guide' },
+      { id: 3, text: 'Draft a housebook note and identify its program lead', done: false, source: 'Housebook Note Guide' },
+      { id: 4, text: 'Prepare a sample petition response for review', done: false, source: 'Petition Response Template and Guide' }
+    ]
   }
 };
 
+export const TEAMS = [
+  { id: PERSONAS.dataAnalyst.teamId, name: 'Data & Analytics', defaultRole: PERSONAS.dataAnalyst.role },
+  { id: PERSONAS.hardik.teamId, name: 'Software Development', defaultRole: PERSONAS.hardik.role },
+  { id: PERSONAS.maya.teamId, name: issuesManagement, defaultRole: PERSONAS.maya.role }
+];
+
 export const FEDERATED_SOURCES = [
+  ACCESSIBILITY_GUIDE,
+  {
+    id: 'issues-media-clippings',
+    title: 'Media Scan and Clipping Guide',
+    system: 'Sample guide',
+    systemColor: 'bg-teal-700',
+    category: 'Media Monitoring',
+    teamIds: ['issues'],
+    ownerBranch: issuesManagement,
+    sensitivityLabel: 'Public',
+    url: `${issuesGuideBase}media-clippings.html`,
+    description: 'Practice choosing tools for online news, TV and radio, and social media. Learn which coverage to flag, what to record, and where to file and distribute the clipping digest.'
+  },
+  {
+    id: 'issues-housebook-notes',
+    title: 'Housebook Note Guide',
+    system: 'Sample guide',
+    systemColor: 'bg-teal-700',
+    category: 'Housebook Notes',
+    teamIds: ['issues'],
+    ownerBranch: issuesManagement,
+    sensitivityLabel: 'Public',
+    url: `${issuesGuideBase}housebook-notes.html`,
+    description: 'Prepare a housebook (House Book) briefing note from verified facts. Find the program-area lead, collect and reconcile input, and route the draft for review before filing the approved version.'
+  },
+  {
+    id: 'issues-petition-responses',
+    title: 'Petition Response Template and Guide',
+    system: 'Sample guide',
+    systemColor: 'bg-teal-700',
+    category: 'Petition Responses',
+    teamIds: ['issues'],
+    ownerBranch: issuesManagement,
+    sensitivityLabel: 'Public',
+    url: `${issuesGuideBase}petition-responses.html`,
+    description: 'Use an example response template, confirm ownership and deadline, prepare a draft, obtain clearance, and record the submission and receipt.'
+  },
+  {
+    id: 'spec-issues-housebook',
+    title: 'Housebook Note Structure & Tone Spec',
+    system: 'GitHub Spec Kit',
+    systemColor: 'bg-violet-700',
+    category: 'Spec Kit & Skills',
+    kind: 'spec-kit',
+    specRole: 'Issues Writer',
+    teamIds: ['issues'],
+    ownerBranch: issuesManagement,
+    lastReviewed: 'Dec 1, 2026',
+    sensitivityLabel: 'Public',
+    url: `${issuesGuideBase}housebook-notes.html`,
+    description: 'Standardize key messages, verified facts, and anticipated questions when drafting a Housebook note with Copilot before routing to the program-area lead.',
+    skillPrompt: 'Follow the Housebook Note Structure Spec: draft neutral, factual key messages with plain-language bullets, cite only verified program-area facts, and flag any missing owner or deadline for review.'
+  },
+  {
+    id: 'spec-issues-fippa',
+    title: 'Media Scan & Verification Skill',
+    system: 'GitHub Spec Kit',
+    systemColor: 'bg-violet-700',
+    category: 'Spec Kit & Skills',
+    kind: 'spec-kit',
+    specRole: 'Issues Reviewer / RAI',
+    teamIds: ['issues'],
+    ownerBranch: issuesManagement,
+    lastReviewed: 'Dec 1, 2026',
+    sensitivityLabel: 'Public',
+    url: `${issuesGuideBase}media-clippings.html`,
+    description: 'Check media scan summaries for source accuracy, material changes since morning scan, and FIPPA-safe handling before distributing the digest.',
+    skillPrompt: 'Apply the Media Scan & Verification Skill: summarize only what changed and why it matters, link directly to the original source, and verify no personal or unverified claims are included under FIPPA.'
+  },
   {
     id: 'data-catalog',
     title: 'Find Datasets in the Data Catalog',
@@ -128,6 +218,86 @@ export const FEDERATED_SOURCES = [
     sensitivityLabel: 'Public',
     url: 'https://docs.github.com/en/actions/deployment/targeting-different-environments/managing-environments-for-deployment',
     description: 'Check that the build passed, review the deployment environment and its approval rules, and confirm who is responsible for verifying the release.'
+  },
+  {
+    id: 'spec-ba-parity',
+    title: 'BA Visual & Workflow Parity Spec',
+    system: 'GitHub Spec Kit',
+    systemColor: 'bg-violet-700',
+    category: 'Spec Kit & Skills',
+    kind: 'spec-kit',
+    specRole: 'Product Designer',
+    teamIds: ['engineering'],
+    ownerBranch: 'Software Development',
+    lastReviewed: 'Dec 1, 2026',
+    sensitivityLabel: 'Public',
+    url: 'https://github.com/Tanmaysavaj/ops-relay/tree/development#readme',
+    description: 'Preserve existing screen flows, field validation rules, and BA acceptance criteria when migrating legacy or low-code apps to cloud-native services.',
+    skillPrompt: 'Follow the BA Visual & Workflow Parity Spec: before changing any migrated screen, list all existing user actions, field rules, and edge states so business analysts see zero unexpected workflow regressions.'
+  },
+  {
+    id: 'spec-aoda-ui',
+    title: 'AODA & Accessible UI Skill',
+    system: 'GitHub Spec Kit',
+    systemColor: 'bg-violet-700',
+    category: 'Spec Kit & Skills',
+    kind: 'spec-kit',
+    specRole: 'Frontend Dev',
+    teamIds: ['engineering'],
+    ownerBranch: 'Software Development',
+    lastReviewed: 'Dec 1, 2026',
+    sensitivityLabel: 'Public',
+    url: 'https://www.ontario.ca/page/digital-service-standard',
+    description: 'Verify WCAG 2.1 AA contrast, keyboard focus order, ARIA labels, and bilingual FR/EN readiness in Copilot before opening a pull request.',
+    skillPrompt: 'Apply the AODA & Accessible UI Skill: verify WCAG 2.1 AA contrast, full keyboard navigation, semantic landmarks, and clean EN/FR text wrapping across all modified components.'
+  },
+  {
+    id: 'spec-security-rai',
+    title: 'Security & Responsible AI Gate',
+    system: 'GitHub Spec Kit',
+    systemColor: 'bg-violet-700',
+    category: 'Spec Kit & Skills',
+    kind: 'spec-kit',
+    specRole: 'Security / RAI',
+    teamIds: ['engineering'],
+    ownerBranch: 'Software Development',
+    lastReviewed: 'Dec 1, 2026',
+    sensitivityLabel: 'Public',
+    url: 'https://docs.github.com/en/code-security',
+    description: 'Check for hardcoded secrets, dependency risks, FIPPA-safe logging, and grounded source citations before approving any AI-assisted change.',
+    skillPrompt: 'Run the Security & Responsible AI Gate: confirm zero secrets in code, no unverified external dependencies, FIPPA-compliant logging, and strict citation grounding with zero invented facts.'
+  },
+  {
+    id: 'spec-purview-contract',
+    title: 'Purview Data Contract & Schema Spec',
+    system: 'GitHub Spec Kit',
+    systemColor: 'bg-violet-700',
+    category: 'Spec Kit & Skills',
+    kind: 'spec-kit',
+    specRole: 'Data Architect',
+    teamIds: ['data'],
+    ownerBranch: 'Data & Analytics',
+    lastReviewed: 'Dec 1, 2026',
+    sensitivityLabel: 'Public',
+    url: 'https://learn.microsoft.com/en-us/purview/data-map-search',
+    description: 'Confirm dataset ownership, classification sensitivity, and schema stability in Purview before building downstream analytics or Copilot prompts.',
+    skillPrompt: 'Follow the Purview Data Contract Spec: verify the authoritative dataset owner, sensitivity classification, and stable column definitions before writing queries or publishing visuals.'
+  },
+  {
+    id: 'spec-data-quality',
+    title: 'Power Query Quality & Privacy Skill',
+    system: 'GitHub Spec Kit',
+    systemColor: 'bg-violet-700',
+    category: 'Spec Kit & Skills',
+    kind: 'spec-kit',
+    specRole: 'QA / Data Governance',
+    teamIds: ['data'],
+    ownerBranch: 'Data & Analytics',
+    lastReviewed: 'Dec 1, 2026',
+    sensitivityLabel: 'Public',
+    url: 'https://learn.microsoft.com/en-us/power-query/data-profiling-tools',
+    description: 'Profile missing values, duplicate IDs, and FIPPA de-identification rules before sharing any dataset or dashboard.',
+    skillPrompt: 'Apply the Power Query Quality & Privacy Skill: profile null rates, check distinct IDs against row counts for duplicates, and confirm no personal identifiers are exposed under FIPPA.'
   },
   {
     id: 'digital-service-standard',
@@ -263,7 +433,7 @@ export const KAIZEN_QUEUE = [
   {
     id: 'kz-2',
     title: 'Add an example for checking duplicate records',
-    reportedBy: 'Sneh Patel',
+    reportedBy: PERSONAS.dataAnalyst.name,
     reportedTime: '1 day ago',
     source: 'Dataset Quality Checklist',
     status: 'Pending Review',
@@ -275,10 +445,10 @@ export const KAIZEN_QUEUE = [
 
 export const TEAM_MEMBERS = [
   {
-    id: 'sneh',
-    name: 'Sneh Patel',
-    role: 'Data Analyst',
-    teamId: 'data',
+    id: PERSONAS.dataAnalyst.id,
+    name: PERSONAS.dataAnalyst.name,
+    role: PERSONAS.dataAnalyst.role,
+    teamId: PERSONAS.dataAnalyst.teamId,
     status: 'active',
     onboardingComplete: false,
     joined: '2026-11-17'
@@ -291,6 +461,15 @@ export const TEAM_MEMBERS = [
     status: 'active',
     onboardingComplete: true,
     joined: '2026-11-02'
+  },
+  {
+    id: 'maya',
+    name: PERSONAS.maya.name,
+    role: PERSONAS.maya.role,
+    teamId: PERSONAS.maya.teamId,
+    status: 'active',
+    onboardingComplete: false,
+    joined: '2026-11-30'
   }
 ];
 
@@ -298,6 +477,45 @@ export const TEAM_MEMBERS = [
 // The chatbot uses these for its suggested questions, and only for documents
 // the signed-in user is allowed to see.
 export const DOCUMENT_FAQS = {
+  [ACCESSIBILITY_GUIDE.id]: ACCESSIBILITY_FAQS,
+  'issues-media-clippings': [
+    {
+      q: 'What should I flag in the afternoon media scan?',
+      a: 'In the demo workflow, flag relevant new coverage or a material change since the morning scan. Look for a ministry or program mention, a significant service issue, a stakeholder concern that needs a response, or an inaccurate claim that needs checking. Mark time-sensitive items for the Issues Management lead and record what changed, why it matters, and the source.'
+    },
+    {
+      q: 'Which clipping tools should I use for online news, TV and radio, and social media?',
+      a: 'The sample guide suggests three tool types. For online news, use the clipping service or publisher alerts. For TV or radio, use a licensed broadcast monitoring tool or a published transcript. For social media, use a monitoring dashboard or check the original public post. Confirm which tools your team has approved before using them for real work.'
+    },
+    {
+      q: 'Where do I file and distribute media clippings?',
+      a: 'In the practice workflow, save the clipping entry in the dated Media Clippings folder in the team workspace and link to the original source. Share the afternoon digest link with the Issues Management lead and the current distribution list. Route time-sensitive items to the lead as they arise.'
+    }
+  ],
+  'issues-housebook-notes': [
+    {
+      q: 'How do I prepare a housebook note?',
+      a: 'Confirm the issue, audience, deadline, and program-area lead. Use the template to draft the key message, verified facts, and anticipated questions. Ask the program lead to validate the facts, route the note through the review path confirmed with your Issues Management lead, and file the approved version with its date and owner.'
+    },
+    {
+      q: 'Who is the program-area lead for my housebook note?',
+      a: 'Look up the topic in your team’s current program-area contact list or use the sample role map to practise. Confirm the responsible area, named lead or acting lead, and response deadline with your Issues Management lead. If there’s no clear owner, ask the lead to assign one.'
+    }
+  ],
+  'issues-petition-responses': [
+    {
+      q: 'Where can I find the petition response template?',
+      a: 'Open the Petition Response Template and Guide and choose Example response template. Copy its fields into a working draft: petition reference, received date and deadline, requested action, proposed response, program lead, and review status. Use your team’s current approved template for official work.'
+    },
+    {
+      q: 'How do I prepare a petition response?',
+      a: 'Record the petition reference, requested action, and confirmed deadline. Ask the responsible program area for verified facts, draft the response using the template, and route it to the reviewers identified by your Issues Management lead. Update the record when the draft is cleared.'
+    },
+    {
+      q: 'How do I submit an approved petition response?',
+      a: 'Confirm final approval, format, deadline, and the submission channel with your Issues Management lead. In the practice workflow, record the submission time, final version, and confirmation receipt in the tracker. Use the current official submission instructions for a real response.'
+    }
+  ],
   'data-catalog': [
     {
       q: 'How do I find the right dataset in the data catalog?',
@@ -356,6 +574,60 @@ export const DOCUMENT_FAQS = {
     {
       q: 'Who approves a deployment?',
       a: "Approval depends on the deployment environment’s rules. Check which reviewers are required for that environment before you deploy."
+    }
+  ],
+  'spec-ba-parity': [
+    {
+      q: 'What spec should I use before migrating a screen or low-code app?',
+      a: 'Use the BA Visual & Workflow Parity Spec in your team Spec Kit. It captures existing user actions, field validation rules, and BA acceptance criteria so cloud-native migrations do not disrupt business analysts.'
+    },
+    {
+      q: 'What skills are in the engineering Spec Kit?',
+      a: 'Your Software Development Spec Kit includes the BA Visual & Workflow Parity Spec, the AODA & Accessible UI Skill, and the Security & Responsible AI Gate. You can copy any skill straight into Copilot.'
+    }
+  ],
+  'spec-aoda-ui': [
+    {
+      q: 'How do I check AODA accessibility in my UI changes?',
+      a: 'Apply the AODA & Accessible UI Skill from your Spec Kit to verify WCAG 2.1 AA contrast, keyboard navigation, ARIA labels, and bilingual EN/FR readiness before opening a pull request.'
+    }
+  ],
+  'spec-security-rai': [
+    {
+      q: 'What security and Responsible AI checks should I run before release?',
+      a: 'Run the Security & Responsible AI Gate from your Spec Kit: verify zero hardcoded secrets, clean dependencies, FIPPA-safe logging, and grounded source citations.'
+    }
+  ],
+  'spec-purview-contract': [
+    {
+      q: 'What spec should I use before building a dataset or report?',
+      a: 'Use the Purview Data Contract & Schema Spec in your Data & Analytics Spec Kit to confirm dataset ownership, sensitivity classification, and stable column definitions.'
+    },
+    {
+      q: 'What skills are in the data Spec Kit?',
+      a: 'Your Data & Analytics Spec Kit includes the Purview Data Contract & Schema Spec and the Power Query Quality & Privacy Skill. You can copy either instruction straight into Copilot.'
+    }
+  ],
+  'spec-data-quality': [
+    {
+      q: 'How do I check data quality and FIPPA privacy before publishing?',
+      a: 'Apply the Power Query Quality & Privacy Skill from your Spec Kit to profile missing values, check for duplicate IDs, and confirm no personal identifiers are exposed.'
+    }
+  ],
+  'spec-issues-housebook': [
+    {
+      q: 'What skills are in the issues management Spec Kit?',
+      a: 'Your Issues Management Spec Kit includes the Housebook Note Structure & Tone Spec and the Media Scan & Verification Skill. You can copy either instruction straight into Copilot.'
+    },
+    {
+      q: 'What spec should I use when drafting a housebook note?',
+      a: 'Use the Housebook Note Structure & Tone Spec in your Spec Kit to structure neutral key messages, verified facts, and anticipated questions before routing to the program-area lead.'
+    }
+  ],
+  'spec-issues-fippa': [
+    {
+      q: 'How do I verify a media scan summary before distributing it?',
+      a: 'Apply the Media Scan & Verification Skill from your Spec Kit to confirm what changed, link to the original source, and ensure FIPPA-safe handling.'
     }
   ],
   'digital-service-standard': [

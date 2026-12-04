@@ -3,7 +3,6 @@ import {
   UserCheck, 
   Layers, 
   Globe,
-  Eye,
   BarChart3
 } from 'lucide-react';
 
@@ -14,47 +13,28 @@ export default function Header({
   isManager,
   activeTab, 
   setActiveTab,
-  highContrast,
-  setHighContrast,
   language,
   setLanguage
 }) {
   return (
-    <header className={`border-b transition-colors ${
-      highContrast 
-        ? 'bg-black text-white border-yellow-400' 
-        : 'bg-[#002A3A] text-white border-slate-700'
-    } sticky top-0 z-40 shadow-md`}>
+    <header className="sticky top-0 z-40 border-b border-slate-700 bg-[#002A3A] text-white shadow-md">
       {/* Ontario Government Standard Top Ribbon */}
       <div className="bg-[#001B26] text-xs py-1.5 px-4 sm:px-6 border-b border-slate-800">
         <div className="max-w-7xl mx-auto flex items-center justify-between">
           <div className="flex items-center space-x-2">
             <span className="font-semibold tracking-wider text-slate-300">ONTARIO PUBLIC SERVICE</span>
-            <span className="text-slate-500">|</span>
+            <span aria-hidden="true" className="text-slate-400">|</span>
             <span className="text-slate-300 hidden md:inline">Ministry of Public and Business Service Delivery and Procurement (MPBSDP)</span>
             <span className="text-slate-300 md:hidden">MPBSDP</span>
           </div>
-          <div className="flex items-center space-x-4">
-            <button 
-              onClick={() => setLanguage(language === 'EN' ? 'FR' : 'EN')}
-              className="flex items-center space-x-1 text-slate-300 hover:text-white transition-colors"
-              title="French Language Services Act (FLSA) Compliant"
-            >
-              <Globe className="w-3.5 h-3.5 text-sky-400" />
-              <span className="font-semibold underline">{language === 'EN' ? 'Français' : 'English'}</span>
-            </button>
-            <span className="text-slate-600">|</span>
-            <button 
-              onClick={() => setHighContrast(!highContrast)}
-              className={`flex items-center space-x-1 px-2 py-0.5 rounded text-xs transition-colors ${
-                highContrast ? 'bg-yellow-400 text-black font-bold' : 'text-slate-300 hover:text-white'
-              }`}
-              title="AODA / WCAG 2.1 AA Accessibility Toggle"
-            >
-              <Eye className="w-3.5 h-3.5" />
-              <span>AODA Contrast</span>
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={() => setLanguage(language === 'EN' ? 'FR' : 'EN')}
+            className="flex items-center space-x-1 text-slate-300 hover:text-white transition-colors"
+          >
+            <Globe aria-hidden="true" className="w-3.5 h-3.5 text-sky-400" />
+            <span className="font-semibold underline" lang={language === 'EN' ? 'fr' : 'en'}>{language === 'EN' ? 'Français' : 'English'}</span>
+          </button>
         </div>
       </div>
 
@@ -85,27 +65,35 @@ export default function Header({
         {/* View Switcher Tabs (Clean, User-Friendly) */}
         <div className="flex max-w-full flex-wrap items-center gap-1.5 bg-slate-900/60 p-1 rounded-xl border border-slate-700/60 self-start md:self-auto">
           <button
+            type="button"
+            aria-pressed={activeTab === 'dashboard'}
             onClick={() => setActiveTab('dashboard')}
             className={`px-2.5 py-2 sm:px-4 rounded-lg text-xs font-semibold flex items-center space-x-1.5 transition-all ${
               activeTab === 'dashboard'
-                ? 'bg-sky-600 text-white shadow-sm'
+                ? 'bg-sky-700 text-white shadow-sm'
                 : 'text-slate-300 hover:text-white hover:bg-slate-800'
             }`}
           >
-            <UserCheck className="w-3.5 h-3.5" />
-            <span>{isManager ? 'Management Dashboard' : 'My Work Hub'}</span>
+            <UserCheck aria-hidden="true" className="w-3.5 h-3.5" />
+            <span>
+              {language === 'FR'
+                ? (isManager ? 'Tableau de gestion' : 'Mon espace de travail')
+                : (isManager ? 'Management Dashboard' : 'My Work Hub')}
+            </span>
           </button>
           {isManager && (
             <button
+              type="button"
+              aria-pressed={activeTab === 'analytics'}
               onClick={() => setActiveTab('analytics')}
               className={`px-3 py-2 rounded-lg text-xs font-semibold flex items-center space-x-1.5 transition-all ${
                 activeTab === 'analytics'
-                  ? 'bg-sky-600 text-white shadow-sm'
+                  ? 'bg-sky-700 text-white shadow-sm'
                   : 'text-slate-300 hover:text-white hover:bg-slate-800'
               }`}
             >
-              <BarChart3 className="w-3.5 h-3.5 text-teal-300" />
-              <span>Team Analytics</span>
+              <BarChart3 aria-hidden="true" className="w-3.5 h-3.5 text-teal-300" />
+              <span>{language === 'FR' ? 'Analytique d’équipe' : 'Team Analytics'}</span>
             </button>
           )}
         </div>
@@ -114,17 +102,20 @@ export default function Header({
       {/* Demo role switcher */}
       <div className="bg-[#002230] border-t border-slate-800 px-4 sm:px-6 py-2">
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between text-xs gap-2">
-          <span className="shrink-0 font-bold text-sky-400 uppercase tracking-wider text-[11px]">Demo view</span>
+          <span className="shrink-0 font-bold text-sky-400 uppercase tracking-wider text-[11px]">
+            {language === 'FR' ? 'Vue démo' : 'Demo view'}
+          </span>
 
-          <div className="flex min-w-0 items-center space-x-2 overflow-x-auto p-1" role="group" aria-label="Demo view">
+          <div className="flex min-w-0 items-center space-x-2 overflow-x-auto p-1" role="group" aria-label={language === 'FR' ? 'Vue démo' : 'Demo view'}>
             {personas.map((persona) => {
               const isSelected = currentPersona.id === persona.id;
               return (
                 <button
                   key={persona.id}
+                  type="button"
                   onClick={() => onSelectPersona(persona.id)}
                   aria-pressed={isSelected}
-                  className={`flex shrink-0 items-center gap-1 px-2 py-1 rounded-full text-xs font-medium transition-all sm:gap-2 sm:px-3 ${
+                  className={`flex shrink-0 items-center gap-1 px-2 py-1 rounded-full text-xs font-medium sm:gap-2 sm:px-3 ${
                     isSelected
                       ? 'bg-sky-500 text-slate-950 font-bold shadow-sm ring-2 ring-sky-300'
                       : 'bg-slate-800/80 text-slate-300 hover:bg-slate-700 border border-slate-700'
@@ -136,7 +127,7 @@ export default function Header({
                     {persona.avatar}
                   </span>
                   <span>{persona.name}</span>
-                  <span className="text-[10px] opacity-75 hidden md:inline">({persona.role})</span>
+                  <span className="hidden text-[10px] md:inline">({persona.role})</span>
                 </button>
               );
             })}

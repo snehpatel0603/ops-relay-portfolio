@@ -1,4 +1,5 @@
 import { DOCUMENT_FAQS, GENERAL_QUESTIONS, HR_PORTAL, OPS_EVENTS_CALENDAR, PAY_CALENDAR } from '../data/mockData';
+import { ACCESSIBILITY_GUIDE } from '../data/accessibilityGuide';
 
 const ignoredWords = new Set([
   'about', 'can', 'could', 'doc', 'docs', 'document', 'documents', 'does', 'find', 'for', 'get',
@@ -6,7 +7,7 @@ const ignoredWords = new Set([
   'want', 'what', 'where', 'which', 'with', 'would', 'you', 'your', 'who', 'are', 'before', 'ontario'
 ]);
 
-const ALLOWED_SHORT_WORDS = new Set(['hr', 'it', 'ui', 'ci', 'qa', 'pr']);
+const ALLOWED_SHORT_WORDS = new Set(['hr', 'it', 'ui', 'ci', 'qa', 'pr', 'ai', 'ba']);
 
 const SYNONYMS = {
   laptop: ['hardware', 'equipment', 'computer'],
@@ -19,7 +20,17 @@ const SYNONYMS = {
   org: ['organization', 'organizational'],
   hiring: ['hr', 'recruitment'],
   recruit: ['hiring', 'hr'],
-  recruitment: ['hiring', 'hr']
+  recruitment: ['hiring', 'hr'],
+  spec: ['kit', 'skill'],
+  specs: ['spec', 'kit', 'skill'],
+  skills: ['skill', 'kit', 'spec'],
+  kit: ['spec', 'skill'],
+  parity: ['spec', 'migrating', 'visual'],
+  migrate: ['migrating', 'migration', 'spec'],
+  migration: ['migrating', 'spec', 'parity'],
+  rai: ['responsible', 'security', 'gate'],
+  aoda: ['accessibility', 'accessible', 'ui'],
+  fippa: ['privacy', 'quality']
 };
 
 const RESTRICTED_PEOPLE =
@@ -113,9 +124,13 @@ const GENERAL_SUGGESTIONS = [GENERAL_QUESTIONS.paystub, GENERAL_QUESTIONS.payCal
 
 export function getSuggestedQuestions(persona, { allDocuments = [] } = {}) {
   const documents = allDocuments.filter(document => canAccessDocument(document, persona));
+  const accessibilityQuestion = documents.some(document => document.id === ACCESSIBILITY_GUIDE.id)
+    ? DOCUMENT_FAQS[ACCESSIBILITY_GUIDE.id][0].q
+    : null;
 
   if (isManager(persona)) {
-    return ['Who hasn’t finished onboarding?', 'Give me a team summary', ...GENERAL_SUGGESTIONS].slice(0, MAX_SUGGESTIONS);
+    return ['Who hasn’t finished onboarding?', 'Give me a team summary', accessibilityQuestion, ...GENERAL_SUGGESTIONS]
+      .filter(Boolean).slice(0, MAX_SUGGESTIONS);
   }
 
   const teamDocuments = documents.filter(document => document.teamIds !== null);
@@ -124,10 +139,11 @@ export function getSuggestedQuestions(persona, { allDocuments = [] } = {}) {
   const onboardingDone = tasks.length > 0 && tasks.every(task => task.done);
   const onboardingQuestion = onboardingDone ? 'Is my onboarding complete?' : 'What’s left in my onboarding?';
   const documentQuestion = [...teamDocuments, ...sharedDocuments]
+    .filter(document => document.id !== ACCESSIBILITY_GUIDE.id)
     .map(document => DOCUMENT_FAQS[document.id]?.[0]?.q)
     .find(Boolean);
 
-  return [onboardingQuestion, documentQuestion, ...GENERAL_SUGGESTIONS].filter(Boolean).slice(0, MAX_SUGGESTIONS);
+  return [onboardingQuestion, documentQuestion, accessibilityQuestion, ...GENERAL_SUGGESTIONS].filter(Boolean).slice(0, MAX_SUGGESTIONS);
 }
 
 /* ---------- General OPS answers (paystubs, pay calendar, events) ---------- */

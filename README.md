@@ -25,9 +25,14 @@ The demo stores team members, onboarding progress, reminders, and document shari
 
 | Person | Role | What to explore |
 | :--- | :--- | :--- |
-| **Tanmay Savaj** | Technical Manager | Manage team members, send onboarding reminders, share documents, and review analytics. |
-| **Sneh Patel** | Data Analyst | Find data catalog, dataset quality, and Power BI resources in Data & Analytics. |
+| **Sneh Patel** | Technical Manager | Manage team members, send onboarding reminders, share documents, and review analytics. |
+| **Tanmay Savaj** | Data Analyst | Find data catalog, dataset quality, and Power BI resources in Data & Analytics. |
 | **Hardik Arora** | Software Developer | Find local setup, pull request review, and release resources in Software Development. |
+| **Maya Chen** | Issues Officer | Practise an afternoon media scan, prepare a housebook note, and draft a petition response in Issues Management. |
+
+In Maya’s view, open **Ask OPS Relay** and enter **What should I flag in the afternoon media scan?** The answer links to a sample guide. The Issues Management library also includes a housebook note guide and a petition response template. These examples use fictional workflows for practice.
+
+The shared **AODA Accessibility Guide** includes checklists for web pages and documents, plus links to Ontario’s accessibility guidance. Open it from Team Documents or ask **Where can I find the AODA accessibility guide?** in Ask OPS Relay.
 
 ---
 
@@ -35,7 +40,7 @@ The demo stores team members, onboarding progress, reminders, and document shari
 
 * **Frontend:** React 19, Vite, Tailwind CSS
 * **Icons:** Lucide React
-* **Design Standards:** Ontario Design System palette, accessible high-contrast toggle, bilingual EN/FR support
+* **Design Standards:** Ontario Design System palette, keyboard navigation, and EN/FR controls
 * **Demo access:** Switch between the manager and active employee views in the app.
 
 ---

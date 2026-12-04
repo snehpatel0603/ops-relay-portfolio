@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useId, useRef } from 'react';
 import { 
   Flame, 
   X, 
@@ -7,6 +7,19 @@ import {
 } from 'lucide-react';
 
 export default function LeanImpactModal({ onClose }) {
+  const dialogRef = useRef(null);
+  const headingId = useId();
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    const trigger = document.activeElement;
+    dialog.showModal();
+    return () => {
+      dialog.close();
+      trigger?.focus();
+    };
+  }, []);
+
   const wastes = [
     {
       muda: '1. Motion (Digital Friction)',
@@ -41,89 +54,96 @@ export default function LeanImpactModal({ onClose }) {
   ];
 
   return (
-    <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 z-50">
-      <div className="bg-white rounded-2xl border border-slate-200 max-w-3xl w-full p-6 shadow-2xl animate-scaleIn max-h-[90vh] overflow-y-auto text-slate-800">
-        
-        {/* Header */}
-        <div className="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
-          <div className="flex items-center space-x-2">
-            <div className="w-8 h-8 rounded-lg bg-amber-500/10 text-amber-600 flex items-center justify-center font-bold">
-              <Flame className="w-5 h-5 text-amber-600" />
-            </div>
-            <div>
-              <h3 className="text-base font-bold text-slate-900">
-                Lean Value Stream & Waste Elimination (Muda)
-              </h3>
-              <p className="text-xs text-slate-500">
-                How OPS RELAY applies Lean Thinking to Ontario Public Service knowledge work
-              </p>
-            </div>
+    <dialog
+      ref={dialogRef}
+      aria-labelledby={headingId}
+      onCancel={event => {
+        event.preventDefault();
+        onClose();
+      }}
+      className="m-auto max-h-[90vh] w-[calc(100%-2rem)] max-w-3xl overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 text-slate-800 shadow-2xl backdrop:bg-slate-900/60"
+    >
+      {/* Header */}
+      <div className="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+        <div className="flex items-center space-x-2">
+          <div className="w-8 h-8 rounded-lg bg-amber-500/10 text-amber-600 flex items-center justify-center font-bold">
+            <Flame className="w-5 h-5 text-amber-700" aria-hidden="true" />
           </div>
-          <button 
-            onClick={onClose}
-            className="p-1 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100"
-          >
-            <X className="w-4 h-4" />
-          </button>
-        </div>
-
-        {/* Executive Value Proposition Banner */}
-        <div className="bg-gradient-to-r from-[#002A3A] to-[#004E6E] text-white p-4 rounded-xl mb-5 text-xs">
-          <div className="flex items-center space-x-2 text-amber-300 font-bold uppercase tracking-wider text-[10px] mb-1">
-            <TrendingUp className="w-3.5 h-3.5" />
-            <span>Public Sector Efficiency & ROI</span>
+          <div>
+            <h3 id={headingId} className="text-base font-bold text-slate-900">
+              Lean Value Stream & Waste Elimination (Muda)
+            </h3>
+            <p className="text-xs text-slate-500">
+              How OPS RELAY applies Lean Thinking to Ontario Public Service knowledge work
+            </p>
           </div>
-          <p className="text-sm font-semibold leading-relaxed">
-            "Knowledge work in government shouldn't involve hunting for links. By eliminating digital waste, OPS RELAY returns public servants to their core mission: delivering modern services for Ontarians."
-          </p>
         </div>
-
-        {/* 5 Wastes Table / Cards */}
-        <div className="space-y-3">
-          <h4 className="text-xs font-bold text-slate-700 uppercase tracking-wider">
-            Eliminating the 5 Wastes of Enterprise Knowledge Work:
-          </h4>
-
-          {wastes.map((w, idx) => (
-            <div 
-              key={idx}
-              className="p-3.5 rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-white hover:border-sky-300 transition-all text-xs"
-            >
-              <div className="flex items-center justify-between font-bold text-slate-900 mb-1">
-                <span className="text-sky-800">{w.muda}</span>
-                <span className="text-emerald-700 font-semibold bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200 text-[11px]">
-                  {w.savings}
-                </span>
-              </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mt-2 text-slate-600">
-                <div className="bg-rose-50/50 p-2 rounded-lg border border-rose-100">
-                  <span className="text-rose-700 font-bold text-[10px] uppercase block">The Waste / Defect:</span>
-                  <span className="text-[11px]">{w.problem}</span>
-                </div>
-                <div className="bg-emerald-50/50 p-2 rounded-lg border border-emerald-100">
-                  <span className="text-emerald-700 font-bold text-[10px] uppercase block">OPS RELAY Countermeasure:</span>
-                  <span className="text-[11px]">{w.solution}</span>
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-
-        {/* Alignment with OPS People Plan */}
-        <div className="mt-5 p-3.5 bg-slate-100 rounded-xl text-xs text-slate-600 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="flex items-center space-x-2">
-            <FileCheck className="w-4 h-4 text-sky-700 shrink-0" />
-            <span>Directly supports <strong>OPS People Plan (2023–2026)</strong> & Annual Report on Modern Working.</span>
-          </div>
-          <button
-            onClick={onClose}
-            className="px-4 py-1.5 bg-[#002A3A] hover:bg-slate-800 text-white font-semibold rounded-lg text-xs self-end sm:self-auto shadow-xs"
-          >
-            Close Lean Analysis
-          </button>
-        </div>
-
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Close Lean analysis"
+          className="rounded-lg p-1 text-slate-600 hover:bg-slate-100 hover:text-slate-800"
+        >
+          <X className="h-4 w-4" aria-hidden="true" />
+        </button>
       </div>
-    </div>
+
+      {/* Executive Value Proposition Banner */}
+      <div className="bg-gradient-to-r from-[#002A3A] to-[#004E6E] text-white p-4 rounded-xl mb-5 text-xs">
+        <div className="flex items-center space-x-2 text-amber-300 font-bold uppercase tracking-wider text-[10px] mb-1">
+          <TrendingUp className="w-3.5 h-3.5" />
+          <span>Public Sector Efficiency & ROI</span>
+        </div>
+        <p className="text-sm font-semibold leading-relaxed">
+          "Knowledge work in government shouldn't involve hunting for links. By eliminating digital waste, OPS RELAY returns public servants to their core mission: delivering modern services for Ontarians."
+        </p>
+      </div>
+
+      {/* 5 Wastes Table / Cards */}
+      <div className="space-y-3">
+        <h4 className="text-xs font-bold text-slate-700 uppercase tracking-wider">
+          Eliminating the 5 Wastes of Enterprise Knowledge Work:
+        </h4>
+
+        {wastes.map((w, idx) => (
+          <div
+            key={idx}
+            className="p-3.5 rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-white hover:border-sky-300 transition-all text-xs"
+          >
+            <div className="flex items-center justify-between font-bold text-slate-900 mb-1">
+              <span className="text-sky-800">{w.muda}</span>
+              <span className="text-emerald-700 font-semibold bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200 text-[11px]">
+                {w.savings}
+              </span>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mt-2 text-slate-600">
+              <div className="bg-rose-50/50 p-2 rounded-lg border border-rose-100">
+                <span className="text-rose-700 font-bold text-[10px] uppercase block">The Waste / Defect:</span>
+                <span className="text-[11px]">{w.problem}</span>
+              </div>
+              <div className="bg-emerald-50/50 p-2 rounded-lg border border-emerald-100">
+                <span className="text-emerald-700 font-bold text-[10px] uppercase block">OPS RELAY Countermeasure:</span>
+                <span className="text-[11px]">{w.solution}</span>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* Alignment with OPS People Plan */}
+      <div className="mt-5 p-3.5 bg-slate-100 rounded-xl text-xs text-slate-600 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="flex items-center space-x-2">
+          <FileCheck className="w-4 h-4 text-sky-700 shrink-0" />
+          <span>Directly supports <strong>OPS People Plan (2023–2026)</strong> & Annual Report on Modern Working.</span>
+        </div>
+        <button
+          type="button"
+          onClick={onClose}
+          className="px-4 py-1.5 bg-[#002A3A] hover:bg-slate-800 text-white font-semibold rounded-lg text-xs self-end sm:self-auto shadow-xs"
+        >
+          Close Lean Analysis
+        </button>
+      </div>
+    </dialog>
   );
 }

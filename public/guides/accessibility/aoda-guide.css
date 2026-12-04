@@ -1,0 +1,141 @@
+:root {
+  color-scheme: light;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: #172d3b;
+  background: #f3f6f7;
+  line-height: 1.65;
+  overflow-wrap: break-word;
+}
+
+body {
+  margin: 0;
+}
+
+.guide {
+  max-width: 68rem;
+  margin-inline: auto;
+  padding: clamp(1rem, 4vw, 3rem) clamp(1rem, 4vw, 2rem) 3rem;
+}
+
+.intro {
+  padding: clamp(1.25rem, 4vw, 2.75rem);
+  border-radius: 1.25rem;
+  color: #fff;
+  background: #153747;
+}
+
+.intro-label {
+  margin: 0;
+  color: #c7e9e8;
+  font-size: 0.875rem;
+  font-weight: 650;
+}
+
+h1,
+h2 {
+  line-height: 1.2;
+}
+
+h1 {
+  margin: 0.5rem 0 0.75rem;
+  font-size: clamp(1.75rem, 6vw, 2.75rem);
+}
+
+h2 {
+  margin: 0 0 0.75rem;
+  font-size: 1.35rem;
+}
+
+.intro p:last-child {
+  max-width: 38rem;
+  margin: 0;
+  color: #edf5f7;
+}
+
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-block: 1rem 1.25rem;
+}
+
+a {
+  color: #12605e;
+  text-underline-offset: 0.2em;
+}
+
+nav a {
+  padding: 0.35rem 0.75rem;
+  border: 1px solid #d1e0df;
+  border-radius: 0.5rem;
+  background: #fff;
+  font-weight: 650;
+}
+
+a:hover {
+  text-decoration-thickness: 0.16em;
+}
+
+a:focus-visible,
+main:focus-visible {
+  outline: 3px solid #12605e;
+  outline-offset: 3px;
+}
+
+.skip-link {
+  position: fixed;
+  z-index: 1;
+  inset-block-start: 0.5rem;
+  inset-inline-start: 0.5rem;
+  padding: 0.6rem 0.8rem;
+  background: #fff;
+  border-radius: 0.3rem;
+  transform: translateY(-200%);
+}
+
+.skip-link:focus {
+  transform: none;
+}
+
+.checklists {
+  display: grid;
+  gap: 1rem;
+}
+
+section {
+  padding: clamp(1rem, 3vw, 1.75rem);
+  border: 1px solid #d7e2e5;
+  border-radius: 1rem;
+  background: #fff;
+  scroll-margin-top: 1rem;
+}
+
+section p {
+  max-width: 72ch;
+}
+
+section ul {
+  margin: 0;
+  padding-inline-start: 1.3rem;
+}
+
+section li + li {
+  margin-top: 0.6rem;
+}
+
+#ontario-references {
+  margin-top: 1rem;
+}
+
+@media (min-width: 48rem) {
+  .checklists {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (forced-colors: active) {
+  a:focus-visible,
+  main:focus-visible {
+    outline-color: Highlight;
+  }
+}

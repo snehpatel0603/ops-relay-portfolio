@@ -13,8 +13,8 @@ function AddMemberDialog({ teams, onAddMember, onClose }) {
     const email = formData.get('email').trim();
     const teamId = formData.get('teamId');
 
-    if (!name || !role) {
-      setError('Enter a name and job title.');
+    if (!name || !role || !email) {
+      setError('Enter a name, job title, and work email.');
       return;
     }
 
@@ -34,8 +34,8 @@ function AddMemberDialog({ teams, onAddMember, onClose }) {
           <input name="role" autoComplete="organization-title" required className={fieldClass} />
         </label>
         <label className="block space-y-1 text-sm font-semibold">
-          <span>Work email (optional)</span>
-          <input name="email" type="email" autoComplete="email" className={fieldClass} />
+          <span>Work email</span>
+          <input name="email" type="email" autoComplete="email" required className={fieldClass} />
         </label>
         <label className="block space-y-1 text-sm font-semibold">
           <span>Team</span>
@@ -57,6 +57,7 @@ function AddMemberDialog({ teams, onAddMember, onClose }) {
 function ChangeTeamDialog({ member, teams, onChangeTeam, onClose }) {
   const [teamId, setTeamId] = useState(member.teamId);
   const [error, setError] = useState('');
+  const destinationRole = teamId !== member.teamId ? teams.find(team => team.id === teamId)?.defaultRole : null;
 
   function handleSubmit(event) {
     event.preventDefault();
@@ -70,7 +71,7 @@ function ChangeTeamDialog({ member, teams, onChangeTeam, onClose }) {
     <ManagerDialog title={`Change team for ${member.name}`} onClose={onClose}>
       <form onSubmit={handleSubmit} className="space-y-4">
         <p className="text-sm text-slate-600">
-          Changing the team updates which documents the user can access and keeps their onboarding history.
+          Moving this user updates their job title and document access. Their onboarding history stays with them.
         </p>
         <label className="block space-y-1 text-sm font-semibold">
           <span>New team</span>
@@ -91,6 +92,9 @@ function ChangeTeamDialog({ member, teams, onChangeTeam, onClose }) {
             ))}
           </select>
         </label>
+        <div aria-live="polite" className="text-sm text-slate-600 empty:mt-0">
+          {destinationRole && <>New job title: <strong>{destinationRole}</strong></>}
+        </div>
         {error && <p role="alert" className="text-sm text-rose-700">{error}</p>}
         <div className="flex justify-end gap-2">
           <button type="button" onClick={onClose} className={secondaryButtonClass}>Cancel</button>
